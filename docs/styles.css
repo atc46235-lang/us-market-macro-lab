@@ -619,6 +619,11 @@ body {
   font-weight: 700;
 }
 
+.lesson-btn-wide {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
 .lesson-watch {
   margin: 0;
   padding: 8px 10px;

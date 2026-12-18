@@ -185,6 +185,19 @@
       body: "你只揸 S&P 500（CSPX）同納指 100（CNDX），一定要明兩者脾氣。圖③藍線「QQQ / SPY 比值」上升代表資金追科技股；虛線「RSP / SPY」反映大市係得幾隻巨頭升定百花齊放。",
       watch: "👀 望左邊圖③：睇 2022 加息嗰陣，藍線 QQQ/SPY 明顯向下（高息最傷科技股）；但停加息後藍線即重新跑贏大市。你亦可以撳圖③「避險黃金」睇埋 GLD 點樣喺高通脹同動盪期走強。",
       action: "🎯 長線啟示：加息壓估值期，S&P 500 會硬淨過納指；一旦息口見頂轉寬鬆，納指彈性最大——明呢個輪動邏輯，就唔會喺科技股跑輸嗰陣嚇到亂轉倉。"
+    },
+    {
+      title: "第 7 課｜壓力測試：模型幾時會失效？（美債信用・油價・滯脹）",
+      pair: "對照：22 俄烏油價熊 vs 26 現況",
+      range: "20y",
+      p1: "price",
+      p2: "macro",
+      p3: "gold",
+      a: "2022",
+      b: "2026now",
+      body: "任何 20 年模型都有盲區！過去 20 年嘅大前提係「美債仲係全球最信任嘅避風港」。真係可以推翻舊邏輯嘅只有三個劇本：① 債主罷買美債（唔係違約，係 10Y 債息飆去 6%+ 壓唔落）、② 戰爭／油價長企高位引發「滯脹」（衰退＋高通脹令聯儲局救唔到市）、③ 類似 2000 科網極端泡沫爆破。",
+      watch: "👀 望左邊圖②「油價＋美元」同圖③「黃金 GLD」：正常危機係「搶美元 DXY 升 ＋ 搶美債 10Y 息跌」；如果將來見到「美元大跌 ＋ 10Y 債息狂升 ＋ 油價長高 ＋ 黃金暴衝」同時出現，就係美債信用／滯脹嘅終極紅燈！",
+      action: "🎯 防爆自保：唔買長年期美債（防債價大插），保留 1–3 個月短債（U03A）收息抗波動，配合 S&P 500（企業有定價權抗通脹），係對抗未知黑天鵝最實際嘅底層防守。"
     }
   ];
 
@@ -293,6 +306,7 @@
     let hygMaxDd = 0;
     let vixMax = 0;
     let vrMax = 0;
+    let oilMax = 0;
 
     for (let k = 0; k < sub.length; k++) {
       const r = sub[k];
@@ -314,6 +328,7 @@
 
       if (r[6] > vixMax) vixMax = r[6];
       if (r[7] > vrMax) vrMax = r[7];
+      if (r[11] > oilMax) oilMax = r[11];
     }
 
     // Recovery time: weeks from peakGlobalIdx until price regains peakValForMaxDd after trough
@@ -326,6 +341,10 @@
       }
     }
 
+    const gldStart = sub[0][9];
+    const gldEnd = sub[sub.length - 1][9];
+    const gldPct = gldStart > 0 ? ((gldEnd - gldStart) / gldStart) * 100 : 0;
+
     const months = Math.max(1, Math.round((sub.length / 4.33) * 10) / 10);
     return {
       short: ERAS[key].short,
@@ -337,6 +356,11 @@
       tnxEnd: sub[sub.length - 1][5],
       vixMax,
       vrMax,
+      oilMax,
+      dxyStart: sub[0][8],
+      dxyEnd: sub[sub.length - 1][8],
+      gldEnd,
+      gldPct,
       months,
       recoveryTxt
     };
@@ -497,6 +521,26 @@
         bStats ? `${bStats.vixMax.toFixed(0)} (${bStats.vrMax.toFixed(2)}x)` : "—"
       ]
     ];
+
+    if (p2Mode === "macro" || p3Mode === "gold") {
+      rows.push(
+        [
+          "WTI 油價最高",
+          aStats ? `$${aStats.oilMax.toFixed(0)}` : "—",
+          bStats ? `$${bStats.oilMax.toFixed(0)}` : "—"
+        ],
+        [
+          "美元 DXY 變化",
+          aStats ? `${aStats.dxyStart.toFixed(0)}→${aStats.dxyEnd.toFixed(0)}` : "—",
+          bStats ? `${bStats.dxyStart.toFixed(0)}→${bStats.dxyEnd.toFixed(0)}` : "—"
+        ],
+        [
+          "黃金 GLD 走勢",
+          aStats ? `$${aStats.gldEnd.toFixed(0)} (${aStats.gldPct >= 0 ? "+" : ""}${aStats.gldPct.toFixed(0)}%)` : "—",
+          bStats ? `$${bStats.gldEnd.toFixed(0)} (${bStats.gldPct >= 0 ? "+" : ""}${bStats.gldPct.toFixed(0)}%)` : "—"
+        ]
+      );
+    }
 
     tbody.innerHTML = rows
       .map(([k, va, vb]) => `<tr><td>${k}</td><td>${va}</td><td>${vb}</td></tr>`)
@@ -1478,6 +1522,7 @@
       btn.addEventListener("click", () => {
         p2Mode = btn.getAttribute("data-p2");
         syncMiniButtons();
+        renderComparisonTable();
         drawAll();
       });
     });
@@ -1485,6 +1530,7 @@
       btn.addEventListener("click", () => {
         p3Mode = btn.getAttribute("data-p3");
         syncMiniButtons();
+        renderComparisonTable();
         drawAll();
       });
     });
