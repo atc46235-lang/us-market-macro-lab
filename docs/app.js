@@ -349,9 +349,16 @@
         let lastX = -999;
         for (let i = vStart; i <= vEnd; i += step) {
           const x = xFor(i);
-          if (x - lastX >= 56 && x <= w - padR - 18) {
-            ctx.fillText(DATA[i][0].slice(2, 7), x, h - padB + 6);
-            lastX = x;
+          if (x - lastX >= 60 && x <= w - padR - 22) {
+            if (x < padL + 24) {
+              ctx.textAlign = "left";
+              ctx.fillText(DATA[i][0].slice(2, 7), padL + 4, h - padB + 6);
+              ctx.textAlign = "center";
+              lastX = padL + 28;
+            } else {
+              ctx.fillText(DATA[i][0].slice(2, 7), x, h - padB + 6);
+              lastX = x;
+            }
           }
         }
       }
