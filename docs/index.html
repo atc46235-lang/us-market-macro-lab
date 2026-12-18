@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>美股 × 息口 × 債市 5 年大戶數據圖</title>
+  <meta name="description" content="過去 5 年美股 S&P 500、納指 100、美國國債息口、HYG 企業債與 VIX 恐慌指數互動學習圖表，每日美股收市後自動更新。" />
+  <meta name="theme-color" content="#f6f5f1" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="美股大戶圖" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <h1>美股 × 息口 × 債市 5 年大戶圖</h1>
+        <p class="brand-meta" id="brand-meta">載入最新美股公開數據中…</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-fullscreen" class="icon-btn" type="button" hidden>全螢幕</button>
+        <button id="btn-theme" class="icon-btn" type="button" aria-label="切換深淺色主題">深色</button>
+      </div>
+    </header>
+
+    <main id="app-main" class="controls-stack">
+      <!-- Live Daily Traffic Light Summary -->
+      <section class="panel today-banner" aria-label="最新市場紅綠燈">
+        <div class="today-top">
+          <div class="today-heading">
+            <h2>最新大戶紅綠燈</h2>
+            <span id="today-date" class="today-date">—</span>
+          </div>
+          <span id="today-lamp" class="status-badge status-amber">載入中…</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span class="kpi-label" id="kpi-eq-label">S&amp;P 500 (SPY)</span>
+            <span class="kpi-value" id="kpi-eq-val">—</span>
+            <span class="kpi-sub" id="kpi-eq-sub">—</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">3M 短債 / 10Y 債息</span>
+            <span class="kpi-value" id="kpi-rates-val">—</span>
+            <span class="kpi-sub" id="kpi-rates-sub">—</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">HYG 企業債</span>
+            <span class="kpi-value" id="kpi-hyg-val">—</span>
+            <span class="kpi-sub" id="kpi-hyg-sub">—</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">恐慌 VIX (倒掛比)</span>
+            <span class="kpi-value" id="kpi-vix-val">—</span>
+            <span class="kpi-sub" id="kpi-vix-sub">—</span>
+          </div>
+        </div>
+
+        <p id="today-note" class="today-note">正在讀取最新收市數據並計算大戶環境訊號…</p>
+      </section>
+
+      <!-- Interactive Controls -->
+      <section class="controls-stack" aria-label="圖表控制列">
+        <div class="controls-primary">
+          <div class="segmented" role="tablist" aria-label="切換美股指數">
+            <button id="eq-spy" data-eq="spy" class="seg-btn is-active" type="button" role="tab" aria-selected="true">S&amp;P 500</button>
+            <button id="eq-qqq" data-eq="qqq" class="seg-btn" type="button" role="tab" aria-selected="false">納指 100</button>
+          </div>
+          <div class="toggle-group">
+            <button id="btn-sma" class="chip-toggle is-active" type="button" aria-pressed="true">牛熊線 (40週)</button>
+            <button id="btn-zoom" class="chip-toggle" type="button" aria-pressed="false" disabled>放大選中時期</button>
+          </div>
+        </div>
+
+        <nav class="case-strip" id="case-strip" aria-label="歷史案例對照">
+          <button id="case-all" data-case="all" class="case-btn is-active" type="button">全部 5 年</button>
+          <button id="case-2022" data-case="2022" class="case-btn" type="button">① 2022 熊市</button>
+          <button id="case-2023" data-case="2023" class="case-btn" type="button">② 2023 高息</button>
+          <button id="case-2025" data-case="2025" class="case-btn" type="button">③ 2025 洗倉</button>
+          <button id="case-2026mar" data-case="2026mar" class="case-btn" type="button">④ 2026/03 中東</button>
+          <button id="case-2026now" data-case="2026now" class="case-btn" type="button">⑤ 2026 現況</button>
+        </nav>
+      </section>
+
+      <!-- Case Study Insight Card -->
+      <section class="panel insight-card" aria-label="案例解析">
+        <div class="insight-head">
+          <span id="insight-badge" class="status-badge status-amber">—</span>
+          <span id="insight-period" class="insight-period">—</span>
+        </div>
+        <h2 id="insight-title" class="insight-title">—</h2>
+        <p id="insight-desc" class="insight-desc">—</p>
+        <p id="insight-lesson" class="insight-lesson">—</p>
+      </section>
+
+      <!-- 3 Synchronized Charts with Sticky Readout -->
+      <section class="panel charts-panel" aria-label="三圖同步對照">
+        <div class="readout-sticky">
+          <div class="readout-head">
+            <div class="readout-date-wrap">
+              <span id="ro-date" class="readout-date">—</span>
+              <button id="btn-reset-cursor" class="reset-btn" type="button" hidden>返回最新</button>
+            </div>
+            <span id="ro-lamp" class="status-badge status-amber">—</span>
+          </div>
+          <div class="readout-grid">
+            <div class="ro-cell">
+              <span class="ro-label">股市價</span>
+              <span id="ro-eq" class="ro-val">—</span>
+            </div>
+            <div class="ro-cell">
+              <span class="ro-label">短債 / 10年息</span>
+              <span id="ro-rates" class="ro-val">—</span>
+            </div>
+            <div class="ro-cell">
+              <span class="ro-label">HYG 企業債</span>
+              <span id="ro-hyg" class="ro-val">—</span>
+            </div>
+            <div class="ro-cell">
+              <span class="ro-label">VIX (倒掛比)</span>
+              <span id="ro-vix" class="ro-val">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-body">
+          <div class="chart-block">
+            <div class="chart-header">
+              <h3 id="p1-title" class="chart-title">① 股市走勢：S&amp;P 500 (SPY)</h3>
+              <span class="chart-hint">點按或左右掃圖表，三圖同步對齊</span>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch-line" style="color: var(--c-eq);"></span><span id="p1-legend-eq">SPY 收市價</span></span>
+              <span class="legend-item" id="p1-legend-sma"><span class="swatch-line swatch-dashed" style="color: var(--c-sma);"></span>40 週均線（約 200 日牛熊線）</span>
+            </div>
+            <div id="wrap-1" class="canvas-wrap tall">
+              <canvas id="c1"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-header">
+              <h3 class="chart-title">② 利率「地心吸力」</h3>
+              <span class="chart-hint">短息睇聯儲局，長息壓估值</span>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch-line" style="color: var(--c-10y);"></span>10 年美債息</span>
+              <span class="legend-item"><span class="swatch-line swatch-dashed" style="color: var(--c-3m);"></span>3 個月短債息</span>
+            </div>
+            <div id="wrap-2" class="canvas-wrap med">
+              <canvas id="c2"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-header">
+              <h3 class="chart-title">③ 大戶照妖鏡（債市 ＋ 恐慌）</h3>
+              <span class="chart-hint">債市冇崩先係假熊，紅柱倒掛多屬洗倉</span>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch-line" style="color: var(--c-hyg);"></span>HYG 企業債</span>
+              <span class="legend-item"><span class="swatch-bar"></span>紅柱 = 恐慌倒掛 (&gt; 1.0)</span>
+            </div>
+            <div id="wrap-3" class="canvas-wrap panic">
+              <canvas id="c3"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Core Institutional Rules -->
+      <section class="rules-grid" aria-label="三大觀察規律">
+        <article class="panel rule-card">
+          <h3>規律 1：真熊市一定「債市陪跌」</h3>
+          <p>
+            對比 <strong>2022 年</strong>：息口急升、企業債 <code>HYG</code> 同步大插 18%，股市跌足 10 個月。相反 <strong>2025/04</strong> 同 <strong>2026/03</strong>，<code>HYG</code> 冇崩，股市好快 V 彈。
+          </p>
+        </article>
+        <article class="panel rule-card">
+          <h3>規律 2：紅柱倒掛多數係洗倉高潮</h3>
+          <p>
+            紅柱衝上 <strong>1.0 以上</strong>代表大戶急搶短期對沖（2025/04 升至 1.23、2026/11 升至 1.16）。通常等佢<strong>回落返 1.0 以下</strong>先出手，勝率高好多。
+          </p>
+        </article>
+        <article class="panel rule-card">
+          <h3>規律 3：見「停加息」股市就轉彎</h3>
+          <p>
+            睇 <strong>2022/10</strong> 同 <strong>2023/10</strong>：短債息當時仲處高位（4%–5.3%），但只要 10 年債息見頂回落、市場相信唔再加息，股市就會提早起飛。
+          </p>
+        </article>
+      </section>
+
+      <!-- Mobile Add-to-Home-Screen Tip -->
+      <aside id="install-tip" class="panel install-tip">
+        <div>
+          <strong>手機全螢幕貼士：</strong>
+          iPhone Safari 撳底部「分享 → 加入主畫面」，Android Chrome 撳右上角「選單 → 加到主畫面」，之後可以直接當 App 全螢幕打開，打橫電話睇圖仲更闊。
+        </div>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <span>只含公開市場數據（Yahoo Finance），不含任何個人倉位資料</span>
+      <span id="footer-updated">—</span>
+    </footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
