@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch 5-year public US macro/market data and write docs/data/macro.json.
+"""Fetch ~20-year (2007-present) public US macro/market data and write docs/data/macro.json.
 
 Only uses public market indices/ETFs (SPY, QQQ, HYG, ^IRX, ^TNX, ^VIX, ^VIX3M).
 Contains zero personal portfolio or account data.
@@ -15,6 +15,7 @@ import pandas as pd
 import yfinance as yf
 
 TICKERS = ["SPY", "QQQ", "HYG", "^IRX", "^TNX", "^VIX", "^VIX3M"]
+START_DATE = "2007-04-11"  # Earliest aligned date when HYG launched
 OUT_PATH = Path(__file__).resolve().parent.parent / "docs" / "data" / "macro.json"
 
 
@@ -23,7 +24,6 @@ def _extract_close_df(raw: pd.DataFrame) -> pd.DataFrame:
         close = raw["Close"].copy()
     else:
         close = raw[["Close"]].copy()
-    # Keep only expected columns in deterministic order
     close = close[[t for t in TICKERS if t in close.columns]]
     if close.index.tz is not None:
         close.index = close.index.tz_localize(None)
@@ -31,12 +31,10 @@ def _extract_close_df(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_payload() -> dict:
-    # 1. Fetch 5-year daily history, then resample to weekly (Friday close)
-    #    Using daily -> weekly resampling ensures exact alignment across equities,
-    #    Treasury yields, and VIX indices even when bond/stock holidays differ.
+    # Fetch full aligned daily history since 2007-04-11, then resample to weekly closes.
     daily_raw = yf.download(
         TICKERS,
-        period="5y",
+        start=START_DATE,
         interval="1d",
         auto_adjust=False,
         progress=False,
@@ -45,10 +43,9 @@ def build_payload() -> dict:
     daily = _extract_close_df(daily_raw)
     daily = daily.ffill().dropna()
 
-    if len(daily) < 200:
-        raise RuntimeError(f"Expected >= 200 aligned daily rows, got {len(daily)}")
+    if len(daily) < 1000:
+        raise RuntimeError(f"Expected >= 1000 aligned daily rows, got {len(daily)}")
 
-    # Latest completed trading day snapshot
     last_row = daily.iloc[-1]
     prev_row = daily.iloc[-2]
     as_of = daily.index[-1].strftime("%Y-%m-%d")
@@ -56,12 +53,11 @@ def build_payload() -> dict:
     def pct_chg(curr: float, prev: float) -> float:
         return round(((curr - prev) / prev) * 100.0, 2) if prev else 0.0
 
-    # 12-week (~60 trading days) lookback for HYG & 3M rate check
+    # 12-week (~60 trading days) lookback for HYG & 3M rate trend
     lookback_60 = daily.iloc[max(0, len(daily) - 61)]
     hyg_12w_pct = pct_chg(float(last_row["HYG"]), float(lookback_60["HYG"]))
     irx_12w_diff = round(float(last_row["^IRX"]) - float(lookback_60["^IRX"]), 2)
 
-    # 200-day simple moving averages for SPY and QQQ
     spy_sma200 = round(float(daily["SPY"].tail(200).mean()), 2)
     qqq_sma200 = round(float(daily["QQQ"].tail(200).mean()), 2)
 
@@ -88,12 +84,9 @@ def build_payload() -> dict:
         "vix_ratio": vix_ratio,
     }
 
-    # Weekly series: last trading day of each week (Mon-Fri), labeled with that week's Monday date
-    # and always ending with the exact latest trading day values.
     weekly_df = daily.resample("W-FRI").last().dropna()
     weekly_rows = []
     for idx, row in weekly_df.iterrows():
-        # Label with week start (Monday) or actual last date for the final row
         row_date = idx.strftime("%Y-%m-%d")
         vix_r = round(float(row["^VIX"]) / float(row["^VIX3M"]), 3)
         weekly_rows.append(
@@ -109,7 +102,6 @@ def build_payload() -> dict:
             ]
         )
 
-    # Ensure the final bar's date reflects exact as_of trading date
     if weekly_rows:
         weekly_rows[-1][0] = as_of
 
@@ -131,7 +123,7 @@ def main() -> None:
         encoding="utf-8",
     )
     print(
-        f"Wrote {len(payload['weekly'])} weekly rows (as_of={payload['as_of']}) to {OUT_PATH}"
+        f"Wrote {len(payload['weekly'])} weekly rows ({payload['weekly'][0][0]} -> {payload['as_of']}) to {OUT_PATH}"
     )
 
 
