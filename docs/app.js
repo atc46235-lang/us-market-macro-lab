@@ -1592,9 +1592,36 @@
     window.addEventListener("resize", () => requestAnimationFrame(drawAll));
   }
 
+  function initVideoModal() {
+    const openBtn = document.getElementById("btn-video");
+    const closeBtn = document.getElementById("btn-close-video");
+    const modal = document.getElementById("video-modal");
+    const video = document.getElementById("lesson-video");
+    if (!openBtn || !modal || !video) return;
+
+    function openModal() {
+      modal.hidden = false;
+      video.play().catch(() => {});
+    }
+    function closeModal() {
+      video.pause();
+      modal.hidden = true;
+    }
+
+    openBtn.addEventListener("click", openModal);
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
+  }
+
   async function boot() {
     initTheme();
     initFullscreen();
+    initVideoModal();
     initControls();
 
     try {
