@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fetch ~20-year (2007-present) public US macro/market data and write docs/data/macro.json.
 
-Only uses public market indices/ETFs (SPY, QQQ, HYG, ^IRX, ^TNX, ^VIX, ^VIX3M).
-Contains zero personal portfolio or account data.
+Only uses public market indices/ETFs (SPY, QQQ, HYG, ^IRX, ^TNX, ^VIX, ^VIX3M,
+DX-Y.NYB, GLD, RSP, CL=F). Contains zero personal portfolio or account data.
 """
 
 from __future__ import annotations
@@ -14,7 +14,19 @@ from pathlib import Path
 import pandas as pd
 import yfinance as yf
 
-TICKERS = ["SPY", "QQQ", "HYG", "^IRX", "^TNX", "^VIX", "^VIX3M"]
+TICKERS = [
+    "SPY",
+    "QQQ",
+    "HYG",
+    "^IRX",
+    "^TNX",
+    "^VIX",
+    "^VIX3M",
+    "DX-Y.NYB",
+    "GLD",
+    "RSP",
+    "CL=F",
+]
 START_DATE = "2007-04-11"  # Earliest aligned date when HYG launched
 OUT_PATH = Path(__file__).resolve().parent.parent / "docs" / "data" / "macro.json"
 
@@ -31,7 +43,6 @@ def _extract_close_df(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_payload() -> dict:
-    # Fetch full aligned daily history since 2007-04-11, then resample to weekly closes.
     daily_raw = yf.download(
         TICKERS,
         start=START_DATE,
@@ -53,7 +64,6 @@ def build_payload() -> dict:
     def pct_chg(curr: float, prev: float) -> float:
         return round(((curr - prev) / prev) * 100.0, 2) if prev else 0.0
 
-    # 12-week (~60 trading days) lookback for HYG & 3M rate trend
     lookback_60 = daily.iloc[max(0, len(daily) - 61)]
     hyg_12w_pct = pct_chg(float(last_row["HYG"]), float(lookback_60["HYG"]))
     irx_12w_diff = round(float(last_row["^IRX"]) - float(lookback_60["^IRX"]), 2)
@@ -82,6 +92,10 @@ def build_payload() -> dict:
         "vix": round(vix_val, 2),
         "vix3m": round(vix3m_val, 2),
         "vix_ratio": vix_ratio,
+        "dxy": round(float(last_row["DX-Y.NYB"]), 2),
+        "gld": round(float(last_row["GLD"]), 2),
+        "rsp": round(float(last_row["RSP"]), 2),
+        "oil": round(float(last_row["CL=F"]), 2),
     }
 
     weekly_df = daily.resample("W-FRI").last().dropna()
@@ -99,6 +113,10 @@ def build_payload() -> dict:
                 round(float(row["^TNX"]), 2),
                 round(float(row["^VIX"]), 2),
                 vix_r,
+                round(float(row["DX-Y.NYB"]), 2),
+                round(float(row["GLD"]), 2),
+                round(float(row["RSP"]), 2),
+                round(float(row["CL=F"]), 2),
             ]
         )
 
@@ -108,8 +126,21 @@ def build_payload() -> dict:
     return {
         "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "as_of": as_of,
-        "source": "Yahoo Finance (SPY, QQQ, HYG, ^IRX, ^TNX, ^VIX, ^VIX3M)",
-        "columns": ["date", "spy", "qqq", "hyg", "irx", "tnx", "vix", "vix_ratio"],
+        "source": "Yahoo Finance (SPY, QQQ, HYG, ^IRX, ^TNX, ^VIX, ^VIX3M, DXY, GLD, RSP, CL=F)",
+        "columns": [
+            "date",
+            "spy",
+            "qqq",
+            "hyg",
+            "irx",
+            "tnx",
+            "vix",
+            "vix_ratio",
+            "dxy",
+            "gld",
+            "rsp",
+            "oil",
+        ],
         "latest": latest,
         "weekly": weekly_rows,
     }

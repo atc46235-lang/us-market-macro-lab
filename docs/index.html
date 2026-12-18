@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>美股底層邏輯課室 · 20年股市×息口×債市全螢幕對照</title>
-  <meta name="description" content="2007–2026 近 20 年美股 S&P 500、納指 100、美國國債息口、HYG 企業債與 VIX 恐慌指數 16:9 全螢幕互動對比課室，助長線投資者理解股市底層邏輯。" />
+  <meta name="description" content="2007–2026 近 20 年美股 S&P 500、納指 100、高位回撤、長短債息差倒掛、HYG 企業債、VIX 恐慌與資金輪動 16:9 全螢幕互動課室。" />
   <meta name="theme-color" content="#f4f3ee" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -27,7 +27,6 @@
       </div>
 
       <div class="topbar-controls">
-        <!-- Long-term Range Selector -->
         <div class="seg" role="group" aria-label="時間跨度">
           <button id="range-20y" data-range="20y" class="seg-btn is-active" type="button">20年</button>
           <button id="range-10y" data-range="10y" class="seg-btn" type="button">10年</button>
@@ -35,13 +34,11 @@
           <button id="range-zoom" data-range="zoom" class="seg-btn" type="button">放大A</button>
         </div>
 
-        <!-- Equity Switcher -->
         <div class="seg" role="group" aria-label="美股指數">
           <button id="eq-spy" data-eq="spy" class="seg-btn is-active" type="button">S&amp;P 500</button>
           <button id="eq-qqq" data-eq="qqq" class="seg-btn" type="button">納指 100</button>
         </div>
 
-        <!-- Chart Scale & Overlay Toggles -->
         <button id="btn-log" class="tool-btn is-active" type="button" aria-pressed="true" title="對數坐標令 20 年內唔同時期嘅百分比跌幅比例一致">對數 Log</button>
         <button id="btn-sma" class="tool-btn is-active" type="button" aria-pressed="true">40週牛熊線</button>
         <button id="btn-fullscreen" class="tool-btn" type="button" hidden>全螢幕</button>
@@ -49,7 +46,7 @@
       </div>
     </header>
 
-    <!-- 16:9 Split Workspace: Left 70% All-3-Charts | Right 30% Classroom & Compare -->
+    <!-- 16:9 Split Workspace -->
     <main class="workspace">
       <!-- Left: Synchronized 3-Chart Arena -->
       <section class="charts-arena" aria-label="三圖同屏對照區">
@@ -60,104 +57,162 @@
             <span id="ro-lamp" class="status-badge status-amber">—</span>
           </div>
           <div class="readout-metrics">
-            <span class="ro-item"><span class="ro-k">股市</span><span id="ro-eq" class="ro-v">—</span></span>
-            <span class="ro-item"><span class="ro-k">3M/10Y</span><span id="ro-rates" class="ro-v">—</span></span>
-            <span class="ro-item"><span class="ro-k">HYG債</span><span id="ro-hyg" class="ro-v">—</span></span>
-            <span class="ro-item"><span class="ro-k">VIX</span><span id="ro-vix" class="ro-v">—</span></span>
+            <span class="ro-item"><span class="ro-k" id="ro-k1">股市</span><span id="ro-v1" class="ro-v">—</span></span>
+            <span class="ro-item"><span class="ro-k" id="ro-k2">3M/10Y</span><span id="ro-v2" class="ro-v">—</span></span>
+            <span class="ro-item"><span class="ro-k" id="ro-k3">HYG債</span><span id="ro-v3" class="ro-v">—</span></span>
+            <span class="ro-item"><span class="ro-k" id="ro-k4">VIX</span><span id="ro-v4" class="ro-v">—</span></span>
           </div>
         </div>
 
         <div class="charts-stack">
-          <!-- Panel 1: Equity -->
+          <!-- Panel 1: Equity Price OR Drawdown % -->
           <div class="chart-pane chart-pane-eq">
             <div class="pane-head">
-              <h2 id="p1-title" class="pane-title">① 股市走勢：S&amp;P 500 (SPY · 對數)</h2>
-              <div class="pane-legend">
-                <span class="legend-item"><span class="swatch-line" style="color: var(--c-eq);"></span><span id="p1-legend-eq">SPY</span></span>
-                <span class="legend-item" id="p1-legend-sma"><span class="swatch-line swatch-dashed" style="color: var(--c-sma);"></span>40週均線</span>
-                <span class="legend-item" id="legend-a"><span class="swatch-band-a"></span><span id="legend-a-txt">時期 A</span></span>
-                <span class="legend-item" id="legend-b"><span class="swatch-band-b"></span><span id="legend-b-txt">時期 B</span></span>
+              <div class="pane-head-left">
+                <h2 id="p1-title" class="pane-title">① 股市走勢</h2>
+                <div class="mini-seg" role="group" aria-label="圖一視圖切換">
+                  <button data-p1="price" class="mini-btn is-active" type="button">價格走勢</button>
+                  <button data-p1="drawdown" class="mini-btn" type="button">高位回撤 %</button>
+                </div>
               </div>
+              <div class="pane-legend" id="p1-legend"></div>
             </div>
             <div id="wrap-1" class="canvas-wrap"><canvas id="c1"></canvas></div>
           </div>
 
-          <!-- Panel 2: Treasury Yields -->
+          <!-- Panel 2: Rates OR Yield Spread Inversion OR Oil + Dollar -->
           <div class="chart-pane chart-pane-rate">
             <div class="pane-head">
-              <h2 class="pane-title">② 利率「地心吸力」（短息睇聯儲局・長息壓估值）</h2>
-              <div class="pane-legend">
-                <span class="legend-item"><span class="swatch-line" style="color: var(--c-10y);"></span>10年債息</span>
-                <span class="legend-item"><span class="swatch-line swatch-dashed" style="color: var(--c-3m);"></span>3個月短債息</span>
+              <div class="pane-head-left">
+                <h2 id="p2-title" class="pane-title">② 宏觀壓力</h2>
+                <div class="mini-seg" role="group" aria-label="圖二視圖切換">
+                  <button data-p2="rates" class="mini-btn is-active" type="button">10Y/3M 息口</button>
+                  <button data-p2="spread" class="mini-btn" type="button">息差倒掛</button>
+                  <button data-p2="macro" class="mini-btn" type="button">油價＋美元</button>
+                </div>
               </div>
+              <div class="pane-legend" id="p2-legend"></div>
             </div>
             <div id="wrap-2" class="canvas-wrap"><canvas id="c2"></canvas></div>
           </div>
 
-          <!-- Panel 3: HYG Bond + VIX Ratio -->
+          <!-- Panel 3: Bond+VIX OR Tech/Breadth Rotation OR Gold Safe-Haven -->
           <div class="chart-pane chart-pane-bond">
             <div class="pane-head">
-              <h2 class="pane-title">③ 大戶照妖鏡（企業債睇真假熊・紅柱睇恐慌洗倉）</h2>
-              <div class="pane-legend">
-                <span class="legend-item"><span class="swatch-line" style="color: var(--c-hyg);"></span>HYG 企業債</span>
-                <span class="legend-item"><span class="swatch-bar"></span>VIX 倒掛 (&gt;1.0)</span>
+              <div class="pane-head-left">
+                <h2 id="p3-title" class="pane-title">③ 資金照妖鏡</h2>
+                <div class="mini-seg" role="group" aria-label="圖三視圖切換">
+                  <button data-p3="bond" class="mini-btn is-active" type="button">債市＋恐慌</button>
+                  <button data-p3="rotation" class="mini-btn" type="button">科技 vs 大市</button>
+                  <button data-p3="gold" class="mini-btn" type="button">避險黃金</button>
+                </div>
               </div>
+              <div class="pane-legend" id="p3-legend"></div>
             </div>
             <div id="wrap-3" class="canvas-wrap"><canvas id="c3"></canvas></div>
           </div>
         </div>
       </section>
 
-      <!-- Right: Classroom Controls, A vs B Table & Underlying Logic -->
-      <aside class="sidebar" aria-label="時期對比與底層邏輯課室">
-        <!-- Era A & Era B Selector -->
-        <section class="side-card">
-          <div class="side-title-row">
-            <h2 class="side-title"><span class="swatch-band-a"></span>時期 A（主觀察）</h2>
-            <span class="side-sub">點按即同屏對照三圖</span>
-          </div>
-          <div class="era-grid" id="era-grid">
-            <button data-era="all" class="era-btn" type="button">20年全貌</button>
-            <button data-era="2008" class="era-btn" type="button">08 金融海嘯</button>
-            <button data-era="2011" class="era-btn" type="button">11 歐債降評</button>
-            <button data-era="2018" class="era-btn" type="button">18 縮表急插</button>
-            <button data-era="2020" class="era-btn" type="button">20 疫情閃崩</button>
-            <button data-era="2022" class="era-btn is-active" type="button">22 加息熊市</button>
-            <button data-era="2023" class="era-btn" type="button">23 高息回調</button>
-            <button data-era="2025" class="era-btn" type="button">25 關稅洗倉</button>
-            <button data-era="2026now" class="era-btn" type="button">26 現況</button>
-          </div>
+      <!-- Right: 2-Tab Classroom Sidebar (6 Guided Lessons | Free Era Compare) -->
+      <aside class="sidebar" aria-label="互動課室與時期對比">
+        <div class="side-tabs" role="tablist" aria-label="課室模式切換">
+          <button id="tab-lessons" data-tab="lessons" class="side-tab is-active" type="button" role="tab" aria-selected="true">6 堂底層課</button>
+          <button id="tab-compare" data-tab="compare" class="side-tab" type="button" role="tab" aria-selected="false">自由時期對比</button>
+        </div>
 
-          <div class="side-title-row" style="margin-top: 2px;">
-            <h2 class="side-title"><span class="swatch-band-b"></span>疊加對比時期 B</h2>
-            <span class="side-sub">雙色同圖比較</span>
-          </div>
-          <div class="compare-row">
-            <select id="compare-b" class="compare-select has-b" aria-label="選擇對比時期 B">
-              <option value="none">唔疊加對比</option>
-              <option value="2008">08 金融海嘯 (2007–09)</option>
-              <option value="2011">11 歐債降評 (2011)</option>
-              <option value="2018">18 縮表急插 (2018 Q4)</option>
-              <option value="2020">20 疫情閃崩 (2020)</option>
-              <option value="2022">22 加息熊市 (2022)</option>
-              <option value="2023">23 高息回調 (2023)</option>
-              <option value="2025">25 關稅洗倉 (2025)</option>
-              <option value="2026now" selected>26 現況 (2026 Q4)</option>
-            </select>
-          </div>
+        <!-- TAB 1: Guided 6-Lesson Curriculum -->
+        <div id="panel-lessons" class="tab-panel">
+          <section class="side-card">
+            <div class="side-title-row">
+              <h2 class="side-title">跟 AI 學底層邏輯（撳一課即自動切圖）</h2>
+            </div>
+            <div class="lesson-grid" id="lesson-grid">
+              <button data-lesson="0" class="lesson-btn is-active" type="button">1. 回撤同返家鄉</button>
+              <button data-lesson="1" class="lesson-btn" type="button">2. 債市辨真假熊</button>
+              <button data-lesson="2" class="lesson-btn" type="button">3. 息口與短債位</button>
+              <button data-lesson="3" class="lesson-btn" type="button">4. 息差倒掛陷阱</button>
+              <button data-lesson="4" class="lesson-btn" type="button">5. 恐慌紅柱捉底</button>
+              <button data-lesson="5" class="lesson-btn" type="button">6. 科技與資金輪動</button>
+            </div>
+          </section>
 
-          <div class="preset-row" aria-label="經典對比組合">
-            <button class="preset-btn" data-a="2022" data-b="2026now" type="button">22熊市 vs 26現況</button>
-            <button class="preset-btn" data-a="2022" data-b="2025" type="button">22熊市 vs 25洗倉</button>
-            <button class="preset-btn" data-a="2008" data-b="2022" type="button">08海嘯 vs 22熊市</button>
-            <button class="preset-btn" data-a="2018" data-b="2023" type="button">18停加息 vs 23停加息</button>
-          </div>
-        </section>
+          <section class="side-card">
+            <div class="side-title-row">
+              <span id="lesson-badge" class="status-badge status-amber">第 1 課 / 共 6 課</span>
+              <span id="lesson-pair" class="side-sub">—</span>
+            </div>
+            <h3 id="lesson-title" class="insight-headline">—</h3>
+            <p id="lesson-body" class="insight-body">—</p>
+            <p id="lesson-watch" class="lesson-watch">—</p>
+            <p id="lesson-action" class="insight-takeaway">—</p>
+            <div class="lesson-nav">
+              <button id="btn-prev-lesson" class="nav-step-btn" type="button">← 上一課</button>
+              <button id="btn-next-lesson" class="nav-step-btn" type="button">下一課 →</button>
+            </div>
+          </section>
+        </div>
 
-        <!-- Dynamic A vs B Numeric Comparison Table -->
+        <!-- TAB 2: Free Era A vs B Explorer -->
+        <div id="panel-compare" class="tab-panel" hidden>
+          <section class="side-card">
+            <div class="side-title-row">
+              <h2 class="side-title"><span class="swatch-band-a"></span>時期 A（主觀察）</h2>
+              <span class="side-sub">點按即同屏對照三圖</span>
+            </div>
+            <div class="era-grid" id="era-grid">
+              <button data-era="all" class="era-btn" type="button">20年全貌</button>
+              <button data-era="2008" class="era-btn" type="button">08 金融海嘯</button>
+              <button data-era="2011" class="era-btn" type="button">11 歐債降評</button>
+              <button data-era="2018" class="era-btn" type="button">18 縮表急插</button>
+              <button data-era="2020" class="era-btn" type="button">20 疫情閃崩</button>
+              <button data-era="2022" class="era-btn is-active" type="button">22 加息熊市</button>
+              <button data-era="2023" class="era-btn" type="button">23 高息回調</button>
+              <button data-era="2025" class="era-btn" type="button">25 關稅洗倉</button>
+              <button data-era="2026now" class="era-btn" type="button">26 現況</button>
+            </div>
+
+            <div class="side-title-row" style="margin-top: 2px;">
+              <h2 class="side-title"><span class="swatch-band-b"></span>疊加對比時期 B</h2>
+              <span class="side-sub">雙色同圖比較</span>
+            </div>
+            <div class="compare-row">
+              <select id="compare-b" class="compare-select has-b" aria-label="選擇對比時期 B">
+                <option value="none">唔疊加對比</option>
+                <option value="2008">08 金融海嘯 (2007–09)</option>
+                <option value="2011">11 歐債降評 (2011)</option>
+                <option value="2018">18 縮表急插 (2018 Q4)</option>
+                <option value="2020">20 疫情閃崩 (2020)</option>
+                <option value="2022">22 加息熊市 (2022)</option>
+                <option value="2023">23 高息回調 (2023)</option>
+                <option value="2025">25 關稅洗倉 (2025)</option>
+                <option value="2026now" selected>26 現況 (2026 Q4)</option>
+              </select>
+            </div>
+
+            <div class="preset-row" aria-label="經典對比組合">
+              <button class="preset-btn" data-a="2022" data-b="2026now" type="button">22熊市 vs 26現況</button>
+              <button class="preset-btn" data-a="2022" data-b="2025" type="button">22熊市 vs 25洗倉</button>
+              <button class="preset-btn" data-a="2008" data-b="2022" type="button">08海嘯 vs 22熊市</button>
+              <button class="preset-btn" data-a="2018" data-b="2023" type="button">18停加息 vs 23停加息</button>
+            </div>
+          </section>
+
+          <section class="side-card">
+            <div class="side-title-row">
+              <span id="insight-badge" class="status-badge status-red">—</span>
+              <span id="insight-period" class="side-sub">—</span>
+            </div>
+            <h3 id="insight-title" class="insight-headline">—</h3>
+            <p id="insight-desc" class="insight-body">—</p>
+            <p id="insight-lesson" class="insight-takeaway">—</p>
+          </section>
+        </div>
+
+        <!-- Shared Real-Data Comparison Table & Ask-AI Bridge -->
         <section class="side-card" id="cmp-card">
           <div class="side-title-row">
-            <h2 class="side-title">實盤數據對比</h2>
+            <h2 class="side-title">實盤數據對比（含返家鄉時間）</h2>
             <span id="cmp-eq-tag" class="side-sub">SPY 週線統計</span>
           </div>
           <table class="cmp-table" aria-label="時期 A 與時期 B 數據對比表">
@@ -170,28 +225,7 @@
             </thead>
             <tbody id="cmp-tbody"></tbody>
           </table>
-        </section>
-
-        <!-- Underlying Logic Classroom Card -->
-        <section class="side-card">
-          <div class="side-title-row">
-            <span id="insight-badge" class="status-badge status-red">—</span>
-            <span id="insight-period" class="side-sub">—</span>
-          </div>
-          <h3 id="insight-title" class="insight-headline">—</h3>
-          <p id="insight-desc" class="insight-body">—</p>
-          <p id="insight-lesson" class="insight-takeaway">—</p>
-          <button id="btn-copy-ai" class="ai-copy-btn" type="button">複製目前對比數據問 AI</button>
-        </section>
-
-        <!-- Permanent 3 Rules Cheat Sheet -->
-        <section class="side-card">
-          <h2 class="side-title">20 年數據三條底層鐵律</h2>
-          <ul class="rules-list">
-            <li><strong>1. 真熊市一定「債市陪崩」：</strong>2008（HYG -41%）、2022（HYG -17%）股債齊插；相反 2023、2025 企業債只跌 4%，股市好快重返升軌。</li>
-            <li><strong>2. 衰退熊 vs 加息熊睇短債息：</strong>2008 係衰退熊，減息去 0% 都要等經濟同債市見底；2018／2022／2023 係息口熊，見「停加息＋10年息見頂」就會轉彎。</li>
-            <li><strong>3. 紅柱倒掛係恐慌溫度計：</strong>VIX 比值衝上 1.0 以上多屬洗倉高潮（2020 1.34x、2025 1.23x），等紅柱回落 1.0 以下再配合債市企穩，勝率最高。</li>
-          </ul>
+          <button id="btn-copy-ai" class="ai-copy-btn" type="button">複製目前圖表與課程數據問 AI</button>
         </section>
 
         <div class="sidebar-foot" id="sidebar-foot">公開市場數據（Yahoo Finance）｜每日美股收市自動更新</div>

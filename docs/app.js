@@ -1,6 +1,9 @@
 (() => {
   "use strict";
 
+  // Columns in DATA:
+  // [0:date, 1:spy, 2:qqq, 3:hyg, 4:irx, 5:tnx, 6:vix, 7:vr, 8:dxy, 9:gld, 10:rsp, 11:oil]
+
   const ERAS = {
     all: {
       short: "20年全貌",
@@ -10,8 +13,8 @@
       period: "2007-04 至最新",
       start: null,
       end: null,
-      desc: "由 2007 年至今經歷咗金融海嘯、歐債、縮表、疫情、暴力加息同高息震盪。只要把「股市＋息口＋企業債 HYG＋VIX 倒掛」放喺同一個 16:9 畫面對照，每次大跌係真熊市定純洗倉一目了然。",
-      lesson: "用法：喺右邊揀「時期 A」同「對比時期 B」，或者直接撳預設組合，唔使上下碌頁就可以同屏比較兩個時代嘅分別。"
+      desc: "由 2007 年至今經歷咗金融海嘯、歐債、縮表、疫情、暴力加息同高息震盪。把「股市＋息口＋債市＋恐慌＋資金輪動」放喺同一個 16:9 畫面，每次大跌係真熊定洗倉一目了然。",
+      lesson: "用法：可以跟右邊「6 堂底層課」一步步學，亦可以切去「自由時期對比」自揀任何兩個時代比較。"
     },
     "2008": {
       short: "08 海嘯",
@@ -21,19 +24,19 @@
       period: "2007-10 至 2009-03",
       start: "2007-10-01",
       end: "2009-03-31",
-      desc: "典型「經濟衰退＋銀行信貸危機」熊市。聯儲局把短債息由 3.9% 急劈至 0.1%，但企業債 HYG 照樣大崩逾 40%，VIX 飆上 79（倒掛 1.43x），股市足足跌咗 17 個月、蒸發逾半。",
+      desc: "典型「經濟衰退＋銀行信貸危機」熊市。聯儲局把短債息由 3.9% 急劈至 0.1%，但企業債 HYG 照樣大崩逾 40%，VIX 飆上 79（倒掛 1.43x），股市跌逾一半，花超過 5 年先返前頂。",
       lesson: "底層邏輯：減息唔一定即時止跌——如果係信貸爆煲（HYG 狂跌），必須等企業債止跌企穩先係大底。"
     },
     "2011": {
       short: "11 歐債",
       badge: "🟡 宏觀恐慌回調",
       badgeClass: "status-amber",
-      title: "2011 歐債危機＋美債降評：零息環境下急插洗倉",
+      title: "2011 歐債危機＋美債降評：零息環境急插洗倉",
       period: "2011-04 至 2011-10",
       start: "2011-04-25",
       end: "2011-10-15",
-      desc: "美國被標普降評加上歐債危機爆發，股市 5 個月回調約 17%，VIX 升上 43（倒掛 1.14x）。但因為當時短債息近零、10 年債息由 3.3% 急跌至 2.2% 反而紓緩估值壓力，最終未演變成衰退大熊。",
-      lesson: "底層邏輯：新聞好似天塌落嚟，但如果聯儲局維持寬鬆＋長債息向下，大跌通常幾個月內消化完畢。"
+      desc: "美國被降評加上歐債危機爆發，股市 5 個月回調約 17%，VIX 升上 43（倒掛 1.14x）。但短債息近零、10 年債息由 3.3% 急跌至 2.2% 反而紓緩估值壓力，最終未演變成衰退大熊。",
+      lesson: "底層邏輯：新聞睇落天塌落嚟，但如果聯儲局維持寬鬆＋長債息向下，大跌通常幾個月內消化完畢。"
     },
     "2018": {
       short: "18 縮表",
@@ -43,7 +46,7 @@
       period: "2018-09 至 2019-01",
       start: "2018-09-15",
       end: "2019-01-15",
-      desc: "聯儲局連續加息兼縮表，短債息升至 2.4%、10 年息抽上 3.2%，美股 Q4 急跌近 18%，VIX 倒掛 1.15x。但 HYG 只回調約 7%，到 2019 年初聯儲局一改口「暫停加息」，股市即刻單邊收復失地。",
+      desc: "聯儲局連續加息兼縮表，短債息升至 2.4%、10 年息抽上 3.2%，美股 Q4 急跌近 18%，VIX 倒掛 1.15x。但 HYG 只回調約 7%，2019 年初一改口「暫停加息」，股市即刻單邊收復失地。",
       lesson: "底層邏輯：政策緊縮引起嘅跌市，轉捩點唔係業績，而係聯儲局口風轉變＋10 年債息見頂。"
     },
     "2020": {
@@ -54,18 +57,18 @@
       period: "2020-02 至 2020-05",
       start: "2020-02-10",
       end: "2020-05-15",
-      desc: "全球封城引發美元流動性恐慌，股債一度齊插（HYG 急跌 21%、VIX 飆上 66 倒掛 1.34x）。但聯儲局 2 星期內緊急減息至零兼直接出手托企業債市場，HYG 即時彈起，股市創史上最快 V 彈。",
+      desc: "全球封城引發美元流動性恐慌，股債一度齊插（HYG 急跌 21%、VIX 飆上 66 倒掛 1.34x）。但聯儲局 2 星期內緊急減息至零兼出手托企業債，HYG 即時彈起，半年內已經重創歷史新高。",
       lesson: "底層邏輯：突發黑天鵝睇兩件事——央行放水速度，同埋 HYG 企業債幾時止血。"
     },
     "2022": {
       short: "22 熊市",
       badge: "🔴 通脹加息型熊市",
       badgeClass: "status-red",
-      title: "2022 暴力加息熊市：息口地心吸力急升，股債雙殺 10 個月",
+      title: "2022 暴力加息熊市：油價通脹迫加息，股債雙殺 10 個月",
       period: "2022-01 至 2022-11",
       start: "2022-01-01",
       end: "2022-11-15",
-      desc: "高通脹迫使聯儲局一年內把短債息由 0.1% 狂加去 4.1%，10 年債息飆上 4.2%；企業債 HYG 同步跌 17%。結果 SPY 跌逾 23%、納指 QQQ 跌逾 33%，每次反彈都被更高息口壓低，直到 10 月 HYG 築底先見真底。",
+      desc: "高通脹（油價飆破 $110）迫使聯儲局一年內把短債息由 0.1% 狂加去 4.1%，10 年債息飆上 4.2%；企業債 HYG 同步跌 17%。結果 SPY 跌逾 23%、QQQ 跌逾 33%，花約兩年先重返前頂。",
       lesson: "底層邏輯：短債息直線抽升 ＋ HYG 同步破底 ＝ 真加息熊市，一定要留住彈藥慢手分批。"
     },
     "2023": {
@@ -98,22 +101,114 @@
       period: "2026-10 至今",
       start: "2026-10-01",
       end: "2099-12-31",
-      desc: "聯儲局重啟加息推高短債息至 4.28%、10 年債息企近 5%，11 月中曾出現 VIX 倒掛 (1.16x) 洗倉低位。但對照 2008 或 2022，企業債 HYG 至今只跌不足 2%，反映目前仍屬高息壓估值震盪，未見系統性信貸危機。",
+      desc: "聯儲局重啟加息推高短債息至 4.28%、10 年債息企近 5%，11 月中曾出現 VIX 倒掛 (1.16x) 洗倉低位。但對照 2008 或 2022，企業債 HYG 至今只跌不足 2%，仍屬高息壓估值震盪，未見系統性信貸危機。",
       lesson: "底層邏輯：守好長線核心倉 ＋ 短債繼續收 4%+ 息，緊盯 10 年息幾時回落同 HYG 會否跌穿橫行區。"
     }
   };
+
+  // 6 Guided Interactive Lessons (auto-configures all 3 charts + era comparison!)
+  const LESSONS = [
+    {
+      title: "第 1 課｜點解長線唔怕跌？睇「高位回撤」同「返家鄉時間」",
+      pair: "對照：08 海嘯 vs 22 熊市",
+      range: "20y",
+      p1: "drawdown",
+      p2: "rates",
+      p3: "bond",
+      a: "2008",
+      b: "2022",
+      body: "散戶最驚跌市，係因為淨係望住近幾日紅字。把圖①切去「高位回撤 %」拉長 20 年睇：普通 -10% 調整幾乎年年都有，連 2008 (-56%) 同 2022 (-23%) 呢啲世紀大熊，最後全部都升返上 0% 創新高。",
+      watch: "👀 望左邊圖①：留意條 -10%（普通回調）同 -20%（熊市）虛線。每次跌穿 -20% 後幾耐爬返上 0%？下面對比表幫你計埋「返家鄉時間」。",
+      action: "🎯 長線啟示：買 S&P 500／納指唔使估最低點，最緊要唔好喺跌到 -15%～-25% 嗰陣被恐懼嚇到清倉，反而要靠短債現金捱過返家鄉期。"
+    },
+    {
+      title: "第 2 課｜真熊市 vs 假跌洗倉：大戶必睇 HYG 企業債",
+      pair: "對照：22 熊市 vs 25 洗倉",
+      range: "10y",
+      p1: "price",
+      p2: "rates",
+      p3: "bond",
+      a: "2022",
+      b: "2025",
+      body: "點分一次大跌係「跌足一年嘅真熊市」，定「幾星期就 V 彈嘅洗倉」？核心唔係睇新聞有幾恐怖，而係睇圖③綠線 HYG 企業債——債市大戶借錢畀企業，如果企業真係會執笠，債市一定第一時間大跌。",
+      watch: "👀 望左邊圖③：對比橙框（2022）HYG 連續跌足 -17%；再睇綠框（2025）股市急插 16%，但 HYG 只微跌 4% 就企死唔跌！",
+      action: "🎯 長線啟示：見到股市急插但 HYG 企得穩，多數係情緒洗倉唔好亂沽；如果 HYG 同步連月破底，先要進入防守模式慢慢等。"
+    },
+    {
+      title: "第 3 課｜聯儲局息口四季：點解短債係最佳「等車位」",
+      pair: "對照：18 縮表 vs 23 高息",
+      range: "10y",
+      p1: "price",
+      p2: "rates",
+      p3: "bond",
+      a: "2018",
+      b: "2023",
+      body: "息口係股市嘅「地心吸力」。圖②黃色虛線（3 個月短債息）直接反映聯儲局政策，青綠色實線（10 年債息）就壓住科技股估值。歷史證明：股市唔會等到減息先升，只要聯儲局「停加息」＋10 年息見頂，就會提早轉彎！",
+      watch: "👀 望左邊圖②：睇 2018 尾同 2023 秋——當時短債息已經橫行唔再升，一等到 10 年債息回落，圖①股市即刻起飛。",
+      action: "🎯 長線啟示：喺高息震盪期（例如 2023 或 2026），將暫時唔入市嘅錢放喺美國 1–3 個月短債（U03A），一邊安穩收 4%+ 高息，一邊等 10 年息掉頭先轉去股票。"
+    },
+    {
+      title: "第 4 課｜衰退警報：點解「息差倒掛完轉正」先係真危機？",
+      pair: "對照：08 海嘯 vs 22 熊市",
+      range: "20y",
+      p1: "price",
+      p2: "spread",
+      p3: "bond",
+      a: "2008",
+      b: "2022",
+      body: "財經新聞成日講「債息倒掛（10Y − 3M < 0%）」代表經濟衰退。但好多人中伏：其實倒掛當日股市仲可以升多一年！真正危險係「倒掛結束、曲線急劇重新升返上 0% 以上」嗰一刻——因為代表經濟撐唔住，聯儲局被迫急減短息！",
+      watch: "👀 望左邊圖②紅色陰影區：睇 2007 年紅區結束轉正之後發生咩事（2008 崩盤），再對比 2023–2024 倒掛結束但 HYG 冇爆，點解美股冇崩。",
+      action: "🎯 長線啟示：息差倒掛係「黃燈預警」，唔係「即刻清倉按鈕」；要配合圖③ HYG 企業債睇有冇出現信貸爆煲先作準。"
+    },
+    {
+      title: "第 5 課｜恐慌溫度計：點用 VIX 紅柱捉「洗倉尾聲」",
+      pair: "對照：20 疫情 vs 25 洗倉",
+      range: "10y",
+      p1: "price",
+      p2: "macro",
+      p3: "bond",
+      a: "2020",
+      b: "2025",
+      body: "平時市場正常，30 日恐慌（VIX）會低過 3 個月恐慌（VIX3M），比值 < 1.0。但當大戶嚇到爭住買即月保險，比值就會衝破 1.0 出現圖③「紅柱倒掛」——歷史上幾乎每次極端紅柱都係短期洗倉高潮。",
+      watch: "👀 望左邊圖③紅柱：2020/03（1.34x）同 2025/04（1.23x）都係高聳紅柱；同場順便睇埋圖②油價＋美元，2020 恐慌搶美元（DXY 抽升）但油價暴跌，同 2022 油價飆升推高通脹完全相反。",
+      action: "🎯 長線啟示：見到紅柱第一日唔好急住接飛刀，等紅柱見頂回落返 1.0 以下（恐慌退潮）先分批出手，勝率高好多。"
+    },
+    {
+      title: "第 6 課｜資金點換馬？科技 (QQQ) vs 大市 (SPY) 同避險黃金",
+      pair: "對照：22 熊市 vs 26 現況",
+      range: "10y",
+      p1: "price",
+      p2: "rates",
+      p3: "rotation",
+      a: "2022",
+      b: "2026now",
+      body: "你只揸 S&P 500（CSPX）同納指 100（CNDX），一定要明兩者脾氣。圖③藍線「QQQ / SPY 比值」上升代表資金追科技股；虛線「RSP / SPY」反映大市係得幾隻巨頭升定百花齊放。",
+      watch: "👀 望左邊圖③：睇 2022 加息嗰陣，藍線 QQQ/SPY 明顯向下（高息最傷科技股）；但停加息後藍線即重新跑贏大市。你亦可以撳圖③「避險黃金」睇埋 GLD 點樣喺高通脹同動盪期走強。",
+      action: "🎯 長線啟示：加息壓估值期，S&P 500 會硬淨過納指；一旦息口見頂轉寬鬆，納指彈性最大——明呢個輪動邏輯，就唔會喺科技股跑輸嗰陣嚇到亂轉倉。"
+    }
+  ];
 
   let payload = null;
   let DATA = [];
   let smaSpy = [];
   let smaQqq = [];
+  let ddSpy = [];
+  let ddQqq = [];
 
   let rangeMode = "20y"; // "20y" | "10y" | "5y" | "zoom"
   let eqMode = "spy";    // "spy" | "qqq"
   let logScale = true;
   let showSma = true;
-  let eraA = "2022";
-  let eraB = "2026now";
+
+  let p1Mode = "drawdown"; // "price" | "drawdown"
+  let p2Mode = "rates";    // "rates" | "spread" | "macro"
+  let p3Mode = "bond";     // "bond" | "rotation" | "gold"
+
+  let sidebarTab = "lessons"; // "lessons" | "compare"
+  let currentLesson = 0;
+
+  let eraA = "2008";
+  let eraB = "2022";
   let hoverIdx = null;
   let pinnedIdx = null;
 
@@ -136,6 +231,16 @@
       sum += arr[i];
       if (i >= period) sum -= arr[i - period];
       if (i >= period - 1) out[i] = sum / period;
+    }
+    return out;
+  }
+
+  function computeDrawdown(arr) {
+    const out = new Array(arr.length).fill(0);
+    let peak = -Infinity;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] > peak) peak = arr[i];
+      out[i] = peak > 0 ? ((arr[i] - peak) / peak) * 100 : 0;
     }
     return out;
   }
@@ -172,21 +277,36 @@
     if (!key || key === "none" || key === "all" || !DATA.length) return null;
     const rng = idxRangeForEra(key);
     if (!rng) return null;
-    const sub = DATA.slice(rng[0], rng[1] + 1);
+    const [startIdx, endIdx] = rng;
+    const sub = DATA.slice(startIdx, endIdx + 1);
     if (!sub.length) return null;
 
     const eqCol = eqMode === "spy" ? 1 : 2;
     let eqHi = -Infinity;
+    let eqHiLocalIdx = 0;
     let eqMaxDd = 0;
+    let peakGlobalIdx = startIdx;
+    let troughGlobalIdx = startIdx;
+    let peakValForMaxDd = sub[0][eqCol];
+
     let hygHi = -Infinity;
     let hygMaxDd = 0;
     let vixMax = 0;
     let vrMax = 0;
 
-    for (const r of sub) {
-      if (r[eqCol] > eqHi) eqHi = r[eqCol];
+    for (let k = 0; k < sub.length; k++) {
+      const r = sub[k];
+      if (r[eqCol] > eqHi) {
+        eqHi = r[eqCol];
+        eqHiLocalIdx = k;
+      }
       const dd = ((r[eqCol] - eqHi) / eqHi) * 100;
-      if (dd < eqMaxDd) eqMaxDd = dd;
+      if (dd < eqMaxDd) {
+        eqMaxDd = dd;
+        peakGlobalIdx = startIdx + eqHiLocalIdx;
+        troughGlobalIdx = startIdx + k;
+        peakValForMaxDd = eqHi;
+      }
 
       if (r[3] > hygHi) hygHi = r[3];
       const hdd = ((r[3] - hygHi) / hygHi) * 100;
@@ -194,6 +314,16 @@
 
       if (r[6] > vixMax) vixMax = r[6];
       if (r[7] > vrMax) vrMax = r[7];
+    }
+
+    // Recovery time: weeks from peakGlobalIdx until price regains peakValForMaxDd after trough
+    let recoveryTxt = "未返頂";
+    for (let j = troughGlobalIdx + 1; j < DATA.length; j++) {
+      if (DATA[j][eqCol] >= peakValForMaxDd) {
+        const recMonths = Math.max(1, Math.round((j - peakGlobalIdx) / 4.33));
+        recoveryTxt = recMonths >= 24 ? `約 ${(recMonths / 12).toFixed(1)} 年` : `約 ${recMonths} 個月`;
+        break;
+      }
     }
 
     const months = Math.max(1, Math.round((sub.length / 4.33) * 10) / 10);
@@ -207,7 +337,8 @@
       tnxEnd: sub[sub.length - 1][5],
       vixMax,
       vrMax,
-      months
+      months,
+      recoveryTxt
     };
   }
 
@@ -216,9 +347,7 @@
     const lastIdx = DATA.length - 1;
     if (rangeMode === "zoom" && eraA !== "all") {
       const hl = idxRangeForEra(eraA);
-      if (hl) {
-        return [Math.max(0, hl[0] - 4), Math.min(lastIdx, hl[1] + 4)];
-      }
+      if (hl) return [Math.max(0, hl[0] - 4), Math.min(lastIdx, hl[1] + 4)];
     }
     if (rangeMode === "5y") return [Math.max(0, lastIdx - 260), lastIdx];
     if (rangeMode === "10y") return [Math.max(0, lastIdx - 520), lastIdx];
@@ -235,11 +364,7 @@
     }
     if (earliestNeeded < vStart) {
       const lastIdx = DATA.length - 1;
-      if (earliestNeeded >= lastIdx - 520) {
-        setRangeMode("10y", false);
-      } else {
-        setRangeMode("20y", false);
-      }
+      setRangeMode(earliestNeeded >= lastIdx - 520 ? "10y" : "20y", false);
     }
   }
 
@@ -254,6 +379,74 @@
     if (shouldDraw) drawAll();
   }
 
+  function syncMiniButtons() {
+    document.querySelectorAll("[data-p1]").forEach((b) =>
+      b.classList.toggle("is-active", b.getAttribute("data-p1") === p1Mode)
+    );
+    document.querySelectorAll("[data-p2]").forEach((b) =>
+      b.classList.toggle("is-active", b.getAttribute("data-p2") === p2Mode)
+    );
+    document.querySelectorAll("[data-p3]").forEach((b) =>
+      b.classList.toggle("is-active", b.getAttribute("data-p3") === p3Mode)
+    );
+
+    const eqTag = eqMode === "spy" ? "SPY" : "QQQ";
+    const scaleTag = logScale ? "對數" : "線性";
+    document.getElementById("p1-title").textContent =
+      p1Mode === "price" ? `① ${eqTag} 走勢 (${scaleTag})` : `① ${eqTag} 高位回撤 %`;
+
+    // Legends dynamically match active sub-modes
+    const bandLeg =
+      (eraA !== "all" ? `<span class="legend-item"><span class="swatch-band-a"></span>A:${ERAS[eraA].short}</span>` : "") +
+      (eraB !== "none" && eraB !== eraA ? `<span class="legend-item"><span class="swatch-band-b"></span>B:${ERAS[eraB].short}</span>` : "");
+
+    if (p1Mode === "price") {
+      document.getElementById("p1-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-eq)"></span>${eqTag}</span>` +
+        (showSma ? `<span class="legend-item"><span class="swatch-line swatch-dashed" style="color:var(--c-sma)"></span>40週線</span>` : "") +
+        bandLeg;
+    } else {
+      document.getElementById("p1-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-panic)"></span>距前頂跌幅</span>` +
+        `<span class="legend-item"><span class="swatch-line swatch-dashed" style="color:var(--c-sma)"></span>-10% / -20% 警戒線</span>` +
+        bandLeg;
+    }
+
+    if (p2Mode === "rates") {
+      document.getElementById("p2-title").textContent = "② 利率「地心吸力」";
+      document.getElementById("p2-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-10y)"></span>10年債息</span>` +
+        `<span class="legend-item"><span class="swatch-line swatch-dashed" style="color:var(--c-3m)"></span>3個月短債息</span>`;
+    } else if (p2Mode === "spread") {
+      document.getElementById("p2-title").textContent = "② 長短債息差 (10Y − 3M)";
+      document.getElementById("p2-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-10y)"></span>10Y−3M 息差</span>` +
+        `<span class="legend-item"><span class="swatch-bar"></span>紅區 = 息差倒掛 (&lt;0%)</span>`;
+    } else {
+      document.getElementById("p2-title").textContent = "② 通脹油價 ＋ 美元強弱";
+      document.getElementById("p2-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-3m)"></span>WTI 原油 ($)</span>` +
+        `<span class="legend-item"><span class="swatch-line swatch-dashed" style="color:var(--c-10y)"></span>美元指數 DXY</span>`;
+    }
+
+    if (p3Mode === "bond") {
+      document.getElementById("p3-title").textContent = "③ 大戶照妖鏡（債市＋恐慌）";
+      document.getElementById("p3-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-hyg)"></span>HYG 企業債</span>` +
+        `<span class="legend-item"><span class="swatch-bar"></span>VIX 倒掛 (&gt;1.0)</span>`;
+    } else if (p3Mode === "rotation") {
+      document.getElementById("p3-title").textContent = "③ 資金輪動（相對強弱 = 100 起點）";
+      document.getElementById("p3-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-eq)"></span>QQQ/SPY (科技強弱)</span>` +
+        `<span class="legend-item"><span class="swatch-line swatch-dashed" style="color:var(--c-hyg)"></span>RSP/SPY (大市寬度)</span>`;
+    } else {
+      document.getElementById("p3-title").textContent = "③ 避險黃金 (GLD) ＋ 恐慌倒掛";
+      document.getElementById("p3-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-3m)"></span>黃金 ETF (GLD)</span>` +
+        `<span class="legend-item"><span class="swatch-bar"></span>VIX 倒掛 (&gt;1.0)</span>`;
+    }
+  }
+
   function renderComparisonTable() {
     const aStats = calcEraStats(eraA);
     const bStats = calcEraStats(eraB);
@@ -262,7 +455,7 @@
     const thA = document.getElementById("th-a");
     const thB = document.getElementById("th-b");
     document.getElementById("cmp-eq-tag").textContent =
-      eqMode === "spy" ? "SPY 週線實盤統計" : "QQQ 週線實盤統計";
+      eqMode === "spy" ? "SPY 週線統計" : "QQQ 週線統計";
 
     if (!aStats && !bStats) {
       card.style.display = "none";
@@ -277,6 +470,11 @@
         eqMode === "spy" ? "SPY 最大跌幅" : "QQQ 最大跌幅",
         aStats ? `${aStats.eqMaxDd.toFixed(1)}%` : "—",
         bStats ? `${bStats.eqMaxDd.toFixed(1)}%` : "—"
+      ],
+      [
+        "由頂返家鄉時間",
+        aStats ? aStats.recoveryTxt : "—",
+        bStats ? bStats.recoveryTxt : "—"
       ],
       [
         "HYG 企業債跌幅",
@@ -297,23 +495,16 @@
         "VIX 最高 (倒掛)",
         aStats ? `${aStats.vixMax.toFixed(0)} (${aStats.vrMax.toFixed(2)}x)` : "—",
         bStats ? `${bStats.vixMax.toFixed(0)} (${bStats.vrMax.toFixed(2)}x)` : "—"
-      ],
-      [
-        "持續時間",
-        aStats ? `約 ${aStats.months} 個月` : "—",
-        bStats ? `約 ${bStats.months} 個月` : "—"
       ]
     ];
 
     tbody.innerHTML = rows
-      .map(
-        ([k, va, vb]) =>
-          `<tr><td>${k}</td><td>${va}</td><td>${vb}</td></tr>`
-      )
+      .map(([k, va, vb]) => `<tr><td>${k}</td><td>${va}</td><td>${vb}</td></tr>`)
       .join("");
   }
 
   function updateSidebarContent() {
+    // Compare tab insight card
     const c = ERAS[eraA];
     setStatusBadge(document.getElementById("insight-badge"), c.badge, c.badgeClass);
     document.getElementById("insight-period").textContent =
@@ -323,7 +514,6 @@
     document.getElementById("insight-title").textContent = c.title;
     document.getElementById("insight-desc").textContent = c.desc;
 
-    // If comparing two eras, enrich the takeaway line with live contrast
     const aStats = calcEraStats(eraA);
     const bStats = calcEraStats(eraB);
     let takeaway = c.lesson;
@@ -339,54 +529,100 @@
     }
     document.getElementById("insight-lesson").textContent = takeaway;
 
-    // Update Panel 1 band legend
-    const legA = document.getElementById("legend-a");
-    const legB = document.getElementById("legend-b");
-    if (eraA !== "all") {
-      legA.style.display = "inline-flex";
-      document.getElementById("legend-a-txt").textContent = `A:${ERAS[eraA].short}`;
-    } else {
-      legA.style.display = "none";
-    }
-    if (eraB !== "none") {
-      legB.style.display = "inline-flex";
-      document.getElementById("legend-b-txt").textContent = `B:${ERAS[eraB].short}`;
-    } else {
-      legB.style.display = "none";
-    }
+    // Lesson tab card
+    const L = LESSONS[currentLesson];
+    document.getElementById("lesson-badge").textContent = `第 ${currentLesson + 1} 課 / 共 ${LESSONS.length} 課`;
+    document.getElementById("lesson-pair").textContent = L.pair;
+    document.getElementById("lesson-title").textContent = L.title;
+    document.getElementById("lesson-body").textContent = L.body;
+    document.getElementById("lesson-watch").textContent = L.watch;
+    document.getElementById("lesson-action").textContent = L.action;
+    document.getElementById("btn-prev-lesson").disabled = currentLesson === 0;
+    document.getElementById("btn-next-lesson").disabled = currentLesson === LESSONS.length - 1;
+    document.querySelectorAll(".lesson-btn").forEach((b) =>
+      b.classList.toggle("is-active", Number(b.getAttribute("data-lesson")) === currentLesson)
+    );
 
-    // Update Zoom A button enabled state
+    // Sync Era A/B UI state
+    document.querySelectorAll(".era-btn").forEach((b) =>
+      b.classList.toggle("is-active", b.getAttribute("data-era") === eraA)
+    );
+    const selB = document.getElementById("compare-b");
+    selB.value = eraB;
+    selB.classList.toggle("has-b", eraB !== "none");
+
     const zoomBtn = document.getElementById("range-zoom");
     zoomBtn.disabled = eraA === "all";
-    if (eraA === "all" && rangeMode === "zoom") {
-      setRangeMode("20y", false);
-    }
+    if (eraA === "all" && rangeMode === "zoom") setRangeMode("20y", false);
 
+    syncMiniButtons();
     renderComparisonTable();
   }
 
   function updateReadout(idx) {
     if (!DATA.length) return;
     const i = idx != null ? idx : DATA.length - 1;
-    const [d, spy, qqq, hyg, irx, tnx, vix, vr] = DATA[i];
+    const [d, spy, qqq, hyg, irx, tnx, vix, vr, dxy, gld, rsp, oil] = DATA[i];
     const isLatest = i === DATA.length - 1;
+    const ddArr = eqMode === "spy" ? ddSpy : ddQqq;
 
     document.getElementById("ro-date").textContent = isLatest ? `${d} (最新)` : `${d} 週`;
     document.getElementById("btn-reset-cursor").hidden = pinnedIdx == null;
 
-    const eqEl = document.getElementById("ro-eq");
-    eqEl.textContent = eqMode === "spy" ? `SPY $${spy.toFixed(1)}` : `QQQ $${qqq.toFixed(1)}`;
-    eqEl.style.color = cssVar("--c-eq", "#1d4ed8");
+    // Metric 1: Equity price or Drawdown
+    const k1 = document.getElementById("ro-k1");
+    const v1 = document.getElementById("ro-v1");
+    const eqLbl = eqMode === "spy" ? "SPY" : "QQQ";
+    const eqVal = eqMode === "spy" ? spy : qqq;
+    if (p1Mode === "drawdown") {
+      k1.textContent = `${eqLbl}回撤`;
+      v1.textContent = `${ddArr[i].toFixed(1)}% ($${eqVal.toFixed(0)})`;
+      v1.style.color = ddArr[i] <= -15 ? cssVar("--c-panic", "#dc2626") : cssVar("--c-eq", "#1d4ed8");
+    } else {
+      k1.textContent = "股市";
+      v1.textContent = `${eqLbl} $${eqVal.toFixed(1)}`;
+      v1.style.color = cssVar("--c-eq", "#1d4ed8");
+    }
 
-    document.getElementById("ro-rates").textContent = `${irx.toFixed(2)}% / ${tnx.toFixed(2)}%`;
+    // Metric 2: Rates, Spread, or Oil+DXY
+    const k2 = document.getElementById("ro-k2");
+    const v2 = document.getElementById("ro-v2");
+    if (p2Mode === "spread") {
+      const sp = tnx - irx;
+      k2.textContent = "10Y−3M";
+      v2.textContent = `${sp >= 0 ? "+" : ""}${sp.toFixed(2)}%`;
+      v2.style.color = sp < 0 ? cssVar("--c-panic", "#dc2626") : cssVar("--c-10y", "#0f766e");
+    } else if (p2Mode === "macro") {
+      k2.textContent = "油/美匯";
+      v2.textContent = `$${oil.toFixed(0)} / ${dxy.toFixed(1)}`;
+      v2.style.color = cssVar("--ink", "#16171a");
+    } else {
+      k2.textContent = "3M/10Y";
+      v2.textContent = `${irx.toFixed(2)}% / ${tnx.toFixed(2)}%`;
+      v2.style.color = cssVar("--ink", "#16171a");
+    }
 
-    const hygEl = document.getElementById("ro-hyg");
-    hygEl.textContent = `$${hyg.toFixed(2)}`;
-    hygEl.style.color = cssVar("--c-hyg", "#15803d");
+    // Metric 3: HYG, Rotation, or Gold
+    const k3 = document.getElementById("ro-k3");
+    const v3 = document.getElementById("ro-v3");
+    if (p3Mode === "rotation") {
+      k3.textContent = "QQQ/SPY";
+      v3.textContent = `${(qqq / spy).toFixed(2)} · 寬 ${(rsp / spy).toFixed(2)}`;
+      v3.style.color = cssVar("--c-eq", "#1d4ed8");
+    } else if (p3Mode === "gold") {
+      k3.textContent = "黃金GLD";
+      v3.textContent = `$${gld.toFixed(1)}`;
+      v3.style.color = cssVar("--c-3m", "#d97706");
+    } else {
+      k3.textContent = "HYG債";
+      v3.textContent = `$${hyg.toFixed(2)}`;
+      v3.style.color = cssVar("--c-hyg", "#15803d");
+    }
 
-    const vixEl = document.getElementById("ro-vix");
-    vixEl.textContent = `${vix.toFixed(1)} (${vr.toFixed(2)}x${vr >= 1.0 ? "!" : ""})`;
-    vixEl.style.color = vr >= 1.0 ? cssVar("--c-panic", "#dc2626") : cssVar("--ink", "#16171a");
+    // Metric 4: VIX & Ratio
+    const v4 = document.getElementById("ro-v4");
+    v4.textContent = `${vix.toFixed(1)} (${vr.toFixed(2)}x${vr >= 1.0 ? "!" : ""})`;
+    v4.style.color = vr >= 1.0 ? cssVar("--c-panic", "#dc2626") : cssVar("--ink", "#16171a");
 
     const prev12Hyg = DATA[Math.max(0, i - 12)][3];
     const hygDrop12w = ((hyg - prev12Hyg) / prev12Hyg) * 100;
@@ -477,7 +713,6 @@
         drawBand(ctx, w, xFor, plotH, hlB, bandB, bandBBorder, `B:${ERAS[eraB]?.short || ""}`, showBandTags);
       }
 
-      // Y-axis gridlines & labels
       const fontSize = w < 520 ? 12 : 12.5;
       ctx.font = `600 ${fontSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
       ctx.strokeStyle = border;
@@ -495,7 +730,6 @@
         ctx.fillText(labelFn(val), padL - 7, yy);
       }
 
-      // X-axis ticks (years in 20y/10y/5y; YY-MM when zoomed)
       ctx.fillStyle = muted;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
@@ -563,189 +797,460 @@
       }
     }
 
-    // --- Panel 1: Equity (SPY or QQQ, optional Log scale & 40-week SMA) ---
+    // ==================== PANEL 1: Price OR Drawdown % ====================
     {
       const { ctx, w, h } = prepCanvas(c1, w1);
       const col = eqMode === "spy" ? 1 : 2;
-      const smaArr = eqMode === "spy" ? smaSpy : smaQqq;
-
-      let minV = Infinity;
-      let maxV = -Infinity;
-      for (let i = vStart; i <= vEnd; i++) {
-        const v = DATA[i][col];
-        if (v < minV) minV = v;
-        if (v > maxV) maxV = v;
-        if (showSma && smaArr[i] != null) {
-          if (smaArr[i] < minV) minV = smaArr[i];
-          if (smaArr[i] > maxV) maxV = smaArr[i];
-        }
-      }
-      if (logScale) {
-        minV = Math.max(1, minV * 0.9);
-        maxV = maxV * 1.08;
-      } else {
-        const span = Math.max(10, maxV - minV);
-        minV = Math.max(0, minV - span * 0.08);
-        maxV += span * 0.08;
-      }
-
       const plotH = h - padT - padB;
-      const yFor = logScale
-        ? (v) => padT + plotH - ((Math.log(Math.max(1, v)) - Math.log(minV)) / (Math.log(maxV) - Math.log(minV))) * plotH
-        : (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
 
-      const tickFracs = h >= 210 ? [0, 0.33, 0.67, 1] : [0, 0.5, 1];
-      const ticks = tickFracs.map((t) => {
-        const v = logScale
-          ? Math.exp(Math.log(minV) + (Math.log(maxV) - Math.log(minV)) * t)
-          : minV + (maxV - minV) * t;
-        return [v, yFor(v)];
-      });
-      const { xFor } = drawCommonBg(ctx, w, h, ticks, (v) => "$" + Math.round(v), true);
+      if (p1Mode === "price") {
+        const smaArr = eqMode === "spy" ? smaSpy : smaQqq;
+        let minV = Infinity;
+        let maxV = -Infinity;
+        for (let i = vStart; i <= vEnd; i++) {
+          const v = DATA[i][col];
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
+          if (showSma && smaArr[i] != null) {
+            if (smaArr[i] < minV) minV = smaArr[i];
+            if (smaArr[i] > maxV) maxV = smaArr[i];
+          }
+        }
+        if (logScale) {
+          minV = Math.max(1, minV * 0.9);
+          maxV = maxV * 1.08;
+        } else {
+          const span = Math.max(10, maxV - minV);
+          minV = Math.max(0, minV - span * 0.08);
+          maxV += span * 0.08;
+        }
 
-      // Subtle area fill
-      ctx.beginPath();
-      for (let i = vStart; i <= vEnd; i++) {
-        const x = xFor(i);
-        const y = yFor(DATA[i][col]);
-        if (i === vStart) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        const yFor = logScale
+          ? (v) => padT + plotH - ((Math.log(Math.max(1, v)) - Math.log(minV)) / (Math.log(maxV) - Math.log(minV))) * plotH
+          : (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+        const tickFracs = h >= 200 ? [0, 0.33, 0.67, 1] : [0, 0.5, 1];
+        const ticks = tickFracs.map((t) => {
+          const v = logScale
+            ? Math.exp(Math.log(minV) + (Math.log(maxV) - Math.log(minV)) * t)
+            : minV + (maxV - minV) * t;
+          return [v, yFor(v)];
+        });
+        const { xFor } = drawCommonBg(ctx, w, h, ticks, (v) => "$" + Math.round(v), true);
+
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(DATA[i][col]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineTo(xFor(vEnd), padT + plotH);
+        ctx.lineTo(xFor(vStart), padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = cEqFill;
+        ctx.fill();
+
+        if (showSma) {
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          let started = false;
+          for (let i = vStart; i <= vEnd; i++) {
+            if (smaArr[i] == null) continue;
+            const x = xFor(i);
+            const y = yFor(smaArr[i]);
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+          ctx.strokeStyle = cSma;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(DATA[i][col]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = cEq;
+        ctx.lineWidth = 2.1;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][col]) : null, cEq);
+      } else {
+        // Drawdown % from peak
+        const ddArr = eqMode === "spy" ? ddSpy : ddQqq;
+        let minDd = -25;
+        for (let i = vStart; i <= vEnd; i++) {
+          if (ddArr[i] < minDd) minDd = ddArr[i];
+        }
+        minDd = Math.floor(minDd / 10) * 10 - 4;
+        const maxDd = 2;
+        const yFor = (v) => padT + plotH - ((v - minDd) / (maxDd - minDd)) * plotH;
+
+        const tickVals = minDd <= -45 ? [0, -20, -40, -60] : minDd <= -30 ? [0, -10, -20, -35] : [0, -10, -20, -30];
+        const ticks = tickVals.filter((v) => v >= minDd).map((v) => [v, yFor(v)]);
+        const { xFor } = drawCommonBg(ctx, w, h, ticks, (v) => v + "%", true);
+
+        // -10% and -20% dashed reference lines
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = cSma;
+        ctx.lineWidth = 1.2;
+        for (const lv of [-10, -20]) {
+          if (lv > minDd) {
+            const yy = Math.round(yFor(lv)) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(padL, yy);
+            ctx.lineTo(w - padR, yy);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Filled drawdown area down from 0%
+        const y0 = yFor(0);
+        ctx.beginPath();
+        ctx.moveTo(xFor(vStart), y0);
+        for (let i = vStart; i <= vEnd; i++) {
+          ctx.lineTo(xFor(i), yFor(ddArr[i]));
+        }
+        ctx.lineTo(xFor(vEnd), y0);
+        ctx.closePath();
+        ctx.fillStyle = cPanic;
+        ctx.globalAlpha = 0.16;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(ddArr[i]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = cPanic;
+        ctx.lineWidth = 2.0;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(ddArr[activeCursor]) : null, cPanic);
       }
-      ctx.lineTo(xFor(vEnd), padT + plotH);
-      ctx.lineTo(xFor(vStart), padT + plotH);
-      ctx.closePath();
-      ctx.fillStyle = cEqFill;
-      ctx.fill();
+    }
 
-      // 40-week SMA
-      if (showSma) {
+    // ==================== PANEL 2: Rates OR Yield Spread OR Oil+DXY ====================
+    {
+      const { ctx, w, h } = prepCanvas(c2, w2);
+      const plotH = h - padT - padB;
+
+      if (p2Mode === "rates") {
+        const minV = 0;
+        const maxV = 6.0;
+        const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+        const ticks = [0, 3, 6].map((v) => [v, yFor(v)]);
+        const { xFor } = drawCommonBg(ctx, w, h, ticks, (v) => v.toFixed(0) + "%", false);
+
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(DATA[i][5]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = c10y;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
         ctx.save();
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        let started = false;
         for (let i = vStart; i <= vEnd; i++) {
-          if (smaArr[i] == null) continue;
           const x = xFor(i);
-          const y = yFor(smaArr[i]);
-          if (!started) {
-            ctx.moveTo(x, y);
-            started = true;
-          } else {
-            ctx.lineTo(x, y);
-          }
+          const y = yFor(DATA[i][4]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = cSma;
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = c3m;
+        ctx.lineWidth = 2.0;
         ctx.stroke();
         ctx.restore();
-      }
 
-      // Equity curve
-      ctx.beginPath();
-      for (let i = vStart; i <= vEnd; i++) {
-        const x = xFor(i);
-        const y = yFor(DATA[i][col]);
-        if (i === vStart) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = cEq;
-      ctx.lineWidth = 2.1;
-      ctx.lineJoin = "round";
-      ctx.stroke();
+        drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][5]) : null, c10y);
+      } else if (p2Mode === "spread") {
+        // 10Y - 3M Yield Curve Spread with red shaded inversion zones (< 0%)
+        const minV = -2.2;
+        const maxV = 4.2;
+        const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+        const ticks = [-2, 0, 2, 4].map((v) => [v, yFor(v)]);
+        const { xFor } = drawCommonBg(ctx, w, h, ticks, (v) => (v > 0 ? "+" : "") + v + "%", false);
 
-      drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][col]) : null, cEq);
+        const yZero = yFor(0);
+        // Zero axis emphasis
+        ctx.save();
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padL, yZero);
+        ctx.lineTo(w - padR, yZero);
+        ctx.stroke();
+        ctx.restore();
+
+        // Shade below 0% in crimson
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, yZero, w - padL - padR, padT + plotH - yZero);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.moveTo(xFor(vStart), yZero);
+        for (let i = vStart; i <= vEnd; i++) {
+          ctx.lineTo(xFor(i), yFor(DATA[i][5] - DATA[i][4]));
+        }
+        ctx.lineTo(xFor(vEnd), yZero);
+        ctx.closePath();
+        ctx.fillStyle = cPanic;
+        ctx.globalAlpha = 0.34;
+        ctx.fill();
+        ctx.restore();
+
+        // Spread curve
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(DATA[i][5] - DATA[i][4]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = c10y;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        const curSp = activeCursor != null ? DATA[activeCursor][5] - DATA[activeCursor][4] : null;
+        drawCursor(ctx, w, h, xFor, curSp != null ? yFor(curSp) : null, curSp != null && curSp < 0 ? cPanic : c10y);
+      } else {
+        // WTI Oil ($) + DXY Dollar Index (shared 20-145 numeric range)
+        let minV = Infinity;
+        let maxV = -Infinity;
+        for (let i = vStart; i <= vEnd; i++) {
+          const oil = DATA[i][11];
+          const dxy = DATA[i][8];
+          if (oil < minV) minV = oil;
+          if (oil > maxV) maxV = oil;
+          if (dxy < minV) minV = dxy;
+          if (dxy > maxV) maxV = dxy;
+        }
+        minV = Math.max(0, Math.floor((minV - 8) / 10) * 10);
+        maxV = Math.ceil((maxV + 8) / 10) * 10;
+        const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+        const ticks = [0, 0.5, 1].map((t) => {
+          const v = minV + (maxV - minV) * t;
+          return [v, yFor(v)];
+        });
+        const { xFor } = drawCommonBg(ctx, w, h, ticks, (v) => Math.round(v), false);
+
+        // Oil solid amber
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(DATA[i][11]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = c3m;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        // DXY dashed teal
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(DATA[i][8]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = c10y;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+        ctx.restore();
+
+        drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][11]) : null, c3m);
+      }
     }
 
-    // --- Panel 2: 10Y Treasury & 3M T-bill Yields ---
-    {
-      const { ctx, w, h } = prepCanvas(c2, w2);
-      const minV = 0;
-      const maxV = 6.0;
-      const plotH = h - padT - padB;
-      const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-      const ticks = [0, 3, 6].map((v) => [v, yFor(v)]);
-      const { xFor } = drawCommonBg(ctx, w, h, ticks, (v) => v.toFixed(0) + "%", false);
-
-      // 10Y solid
-      ctx.beginPath();
-      for (let i = vStart; i <= vEnd; i++) {
-        const x = xFor(i);
-        const y = yFor(DATA[i][5]);
-        if (i === vStart) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = c10y;
-      ctx.lineWidth = 2.0;
-      ctx.lineJoin = "round";
-      ctx.stroke();
-
-      // 3M dashed
-      ctx.save();
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      for (let i = vStart; i <= vEnd; i++) {
-        const x = xFor(i);
-        const y = yFor(DATA[i][4]);
-        if (i === vStart) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = c3m;
-      ctx.lineWidth = 2.0;
-      ctx.stroke();
-      ctx.restore();
-
-      drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][5]) : null, c10y);
-    }
-
-    // --- Panel 3: HYG Corporate Bond + VIX/VIX3M panic inversion bars ---
+    // ==================== PANEL 3: Bond+VIX OR Rotation OR Gold ====================
     {
       const { ctx, w, h } = prepCanvas(c3, w3);
-      let minV = Infinity;
-      let maxV = -Infinity;
-      for (let i = vStart; i <= vEnd; i++) {
-        const v = DATA[i][3];
-        if (v < minV) minV = v;
-        if (v > maxV) maxV = v;
-      }
-      minV = Math.floor(minV - 2);
-      maxV = Math.ceil(maxV + 2);
-
       const plotH = h - padT - padB;
-      const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-      const ticks = [0, 0.5, 1].map((t) => {
-        const v = minV + (maxV - minV) * t;
-        return [v, yFor(v)];
-      });
-      const { xFor, plotW } = drawCommonBg(ctx, w, h, ticks, (v) => "$" + Math.round(v), false);
 
-      // Red panic inversion spikes when VIX/VIX3M >= 1.0
-      const barW = Math.max(2, Math.min(10, (plotW / Math.max(1, count)) * 0.85));
-      for (let i = vStart; i <= vEnd; i++) {
-        const vr = DATA[i][7];
-        if (vr >= 1.0) {
-          const intensity = Math.min(1, (vr - 0.98) / 0.36);
-          const bh = Math.max(10, intensity * plotH * 0.86);
-          ctx.fillStyle = cPanic;
-          ctx.globalAlpha = 0.58;
-          ctx.fillRect(xFor(i) - barW / 2, padT + plotH - bh, barW, bh);
-          ctx.globalAlpha = 1;
+      if (p3Mode === "bond") {
+        let minV = Infinity;
+        let maxV = -Infinity;
+        for (let i = vStart; i <= vEnd; i++) {
+          const v = DATA[i][3];
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
         }
-      }
+        minV = Math.floor(minV - 2);
+        maxV = Math.ceil(maxV + 2);
+        const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+        const ticks = [0, 0.5, 1].map((t) => {
+          const v = minV + (maxV - minV) * t;
+          return [v, yFor(v)];
+        });
+        const { xFor, plotW } = drawCommonBg(ctx, w, h, ticks, (v) => "$" + Math.round(v), false);
 
-      // HYG line
-      ctx.beginPath();
-      for (let i = vStart; i <= vEnd; i++) {
-        const x = xFor(i);
-        const y = yFor(DATA[i][3]);
-        if (i === vStart) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = cHyg;
-      ctx.lineWidth = 2.1;
-      ctx.lineJoin = "round";
-      ctx.stroke();
+        const barW = Math.max(2, Math.min(10, (plotW / Math.max(1, count)) * 0.85));
+        for (let i = vStart; i <= vEnd; i++) {
+          const vr = DATA[i][7];
+          if (vr >= 1.0) {
+            const intensity = Math.min(1, (vr - 0.98) / 0.36);
+            const bh = Math.max(10, intensity * plotH * 0.86);
+            ctx.fillStyle = cPanic;
+            ctx.globalAlpha = 0.58;
+            ctx.fillRect(xFor(i) - barW / 2, padT + plotH - bh, barW, bh);
+            ctx.globalAlpha = 1;
+          }
+        }
 
-      drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][3]) : null, cHyg);
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(DATA[i][3]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = cHyg;
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+
+        drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][3]) : null, cHyg);
+      } else if (p3Mode === "rotation") {
+        // Normalized QQQ/SPY & RSP/SPY indexed to 100 at vStart
+        const baseQ = DATA[vStart][2] / DATA[vStart][1];
+        const baseR = DATA[vStart][10] / DATA[vStart][1];
+        const qSeries = [];
+        const rSeries = [];
+        let minV = Infinity;
+        let maxV = -Infinity;
+        for (let i = vStart; i <= vEnd; i++) {
+          const qv = ((DATA[i][2] / DATA[i][1]) / baseQ) * 100;
+          const rv = ((DATA[i][10] / DATA[i][1]) / baseR) * 100;
+          qSeries.push(qv);
+          rSeries.push(rv);
+          if (qv < minV) minV = qv;
+          if (qv > maxV) maxV = qv;
+          if (rv < minV) minV = rv;
+          if (rv > maxV) maxV = rv;
+        }
+        const span = Math.max(15, maxV - minV);
+        minV = Math.max(40, Math.floor(minV - span * 0.08));
+        maxV = Math.ceil(maxV + span * 0.08);
+        const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+        const ticks = [0, 0.5, 1].map((t) => {
+          const v = minV + (maxV - minV) * t;
+          return [v, yFor(v)];
+        });
+        const { xFor } = drawCommonBg(ctx, w, h, ticks, (v) => Math.round(v), false);
+
+        // Baseline 100
+        if (100 >= minV && 100 <= maxV) {
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = muted;
+          ctx.lineWidth = 1;
+          const y100 = Math.round(yFor(100)) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, y100);
+          ctx.lineTo(w - padR, y100);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // QQQ/SPY solid blue
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(qSeries[i - vStart]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = cEq;
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+
+        // RSP/SPY dashed emerald
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(rSeries[i - vStart]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = cHyg;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+        ctx.restore();
+
+        const dotY = activeCursor != null && activeCursor >= vStart && activeCursor <= vEnd
+          ? yFor(qSeries[activeCursor - vStart])
+          : null;
+        drawCursor(ctx, w, h, xFor, dotY, cEq);
+      } else {
+        // Gold ETF (GLD) + VIX inversion panic bars
+        let minV = Infinity;
+        let maxV = -Infinity;
+        for (let i = vStart; i <= vEnd; i++) {
+          const v = DATA[i][9];
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
+        }
+        minV = Math.max(0, Math.floor(minV * 0.92));
+        maxV = Math.ceil(maxV * 1.06);
+        const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+        const ticks = [0, 0.5, 1].map((t) => {
+          const v = minV + (maxV - minV) * t;
+          return [v, yFor(v)];
+        });
+        const { xFor, plotW } = drawCommonBg(ctx, w, h, ticks, (v) => "$" + Math.round(v), false);
+
+        const barW = Math.max(2, Math.min(10, (plotW / Math.max(1, count)) * 0.85));
+        for (let i = vStart; i <= vEnd; i++) {
+          const vr = DATA[i][7];
+          if (vr >= 1.0) {
+            const intensity = Math.min(1, (vr - 0.98) / 0.36);
+            const bh = Math.max(10, intensity * plotH * 0.82);
+            ctx.fillStyle = cPanic;
+            ctx.globalAlpha = 0.45;
+            ctx.fillRect(xFor(i) - barW / 2, padT + plotH - bh, barW, bh);
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(DATA[i][9]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = c3m;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][9]) : null, c3m);
+      }
     }
 
     updateReadout(activeCursor);
@@ -818,13 +1323,42 @@
     );
   }
 
-  function updatePanel1Title() {
-    const scaleTxt = logScale ? "對數" : "線性";
-    document.getElementById("p1-title").textContent =
-      eqMode === "spy"
-        ? `① 股市走勢：S&P 500 (SPY · ${scaleTxt})`
-        : `① 股市走勢：納指 100 (QQQ · ${scaleTxt})`;
-    document.getElementById("p1-legend-eq").textContent = eqMode === "spy" ? "SPY" : "QQQ";
+  function applyLesson(index) {
+    currentLesson = Math.max(0, Math.min(LESSONS.length - 1, index));
+    const L = LESSONS[currentLesson];
+    p1Mode = L.p1;
+    p2Mode = L.p2;
+    p3Mode = L.p3;
+    eraA = L.a;
+    eraB = L.b;
+    setRangeMode(L.range, false);
+    updateSidebarContent();
+    drawAll();
+  }
+
+  function setSidebarTab(tab) {
+    sidebarTab = tab;
+    document.querySelectorAll(".side-tab").forEach((b) => {
+      const on = b.getAttribute("data-tab") === tab;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    document.getElementById("panel-lessons").hidden = tab !== "lessons";
+    document.getElementById("panel-compare").hidden = tab !== "compare";
+  }
+
+  function selectEraA(key, autoExpand = true) {
+    eraA = key;
+    if (autoExpand && eraA !== "all") ensureRangeCovers([eraA, eraB]);
+    updateSidebarContent();
+    drawAll();
+  }
+
+  function selectEraB(key, autoExpand = true) {
+    eraB = key;
+    if (autoExpand && eraB !== "none") ensureRangeCovers([eraA, eraB]);
+    updateSidebarContent();
+    drawAll();
   }
 
   function applyTheme(theme) {
@@ -860,14 +1394,9 @@
     }
     btn.addEventListener("click", async () => {
       try {
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch (_) {
-        // Ignore browser restriction errors
-      }
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (_) {}
     });
     document.addEventListener("fullscreenchange", () => {
       syncLabel();
@@ -878,109 +1407,105 @@
 
   function buildAiPrompt() {
     const idx = pinnedIdx != null ? pinnedIdx : DATA.length - 1;
-    const [d, spy, qqq, hyg, irx, tnx, vix, vr] = DATA[idx];
+    const [d, spy, qqq, hyg, irx, tnx, vix, vr, dxy, gld, rsp, oil] = DATA[idx];
     const eqName = eqMode === "spy" ? "S&P 500 (SPY)" : "納指 100 (QQQ)";
     const aStats = calcEraStats(eraA);
     const bStats = calcEraStats(eraB);
 
     const lines = [
-      `我而家睇緊美股 20 年圖表課室（${eqName}）：`,
-      `• 焦點日期 ${d}：SPY $${spy.toFixed(1)}｜QQQ $${qqq.toFixed(1)}｜3M短息 ${irx.toFixed(2)}%｜10Y債息 ${tnx.toFixed(2)}%｜HYG $${hyg.toFixed(2)}｜VIX ${vix.toFixed(1)} (${vr.toFixed(2)}x)`
+      sidebarTab === "lessons"
+        ? `我上緊美股 20 年課室【${LESSONS[currentLesson].title}】（${eqName}）：`
+        : `我睇緊美股 20 年圖表課室自由對比（${eqName}）：`,
+      `• 焦點日期 ${d}：SPY $${spy.toFixed(1)}（距頂 ${ddSpy[idx].toFixed(1)}%）｜3M息 ${irx.toFixed(2)}%｜10Y息 ${tnx.toFixed(2)}%（息差 ${(tnx - irx).toFixed(2)}%）｜HYG $${hyg.toFixed(2)}｜VIX ${vix.toFixed(1)} (${vr.toFixed(2)}x)｜油 $${oil.toFixed(0)}｜美匯 ${dxy.toFixed(1)}｜黃金 $${gld.toFixed(0)}｜QQQ/SPY ${(qqq / spy).toFixed(2)}`
     ];
     if (aStats) {
       lines.push(
-        `• 時期 A【${aStats.short}】：股市跌幅 ${aStats.eqMaxDd.toFixed(1)}%｜HYG ${aStats.hygMaxDd.toFixed(1)}%｜3M息 ${aStats.irxStart.toFixed(1)}→${aStats.irxEnd.toFixed(1)}%｜10Y息 ${aStats.tnxStart.toFixed(1)}→${aStats.tnxEnd.toFixed(1)}%｜VIX最高 ${aStats.vixMax.toFixed(0)} (${aStats.vrMax.toFixed(2)}x)｜歷時約 ${aStats.months} 個月`
+        `• 時期 A【${aStats.short}】：跌幅 ${aStats.eqMaxDd.toFixed(1)}%（返家鄉 ${aStats.recoveryTxt}）｜HYG ${aStats.hygMaxDd.toFixed(1)}%｜3M ${aStats.irxStart.toFixed(1)}→${aStats.irxEnd.toFixed(1)}%｜10Y ${aStats.tnxStart.toFixed(1)}→${aStats.tnxEnd.toFixed(1)}%｜VIX ${aStats.vixMax.toFixed(0)} (${aStats.vrMax.toFixed(2)}x)`
       );
     }
     if (bStats && eraB !== eraA) {
       lines.push(
-        `• 時期 B【${bStats.short}】：股市跌幅 ${bStats.eqMaxDd.toFixed(1)}%｜HYG ${bStats.hygMaxDd.toFixed(1)}%｜3M息 ${bStats.irxStart.toFixed(1)}→${bStats.irxEnd.toFixed(1)}%｜10Y息 ${bStats.tnxStart.toFixed(1)}→${bStats.tnxEnd.toFixed(1)}%｜VIX最高 ${bStats.vixMax.toFixed(0)} (${bStats.vrMax.toFixed(2)}x)｜歷時約 ${bStats.months} 個月`
+        `• 時期 B【${bStats.short}】：跌幅 ${bStats.eqMaxDd.toFixed(1)}%（返家鄉 ${bStats.recoveryTxt}）｜HYG ${bStats.hygMaxDd.toFixed(1)}%｜3M ${bStats.irxStart.toFixed(1)}→${bStats.irxEnd.toFixed(1)}%｜10Y ${bStats.tnxStart.toFixed(1)}→${bStats.tnxEnd.toFixed(1)}%｜VIX ${bStats.vixMax.toFixed(0)} (${bStats.vrMax.toFixed(2)}x)`
       );
-      lines.push(`請用白話廣東話同我深入對比【${aStats ? aStats.short : "A"}】同【${bStats.short}】背後嘅股市底層邏輯分別，同埋長線投資應該點理解。`);
-    } else {
-      lines.push("請用白話廣東話幫我拆解呢個時期背後嘅股市、息口同債市底層邏輯。");
     }
+    lines.push("請用白話廣東話同我深入拆解呢張圖背後嘅底層邏輯，同埋對長線持有 S&P 500／納指／美國短債嘅啟示。");
     return lines.join("\n");
   }
 
-  function selectEraA(key, autoExpand = true) {
-    eraA = key;
-    document.querySelectorAll(".era-btn").forEach((b) => {
-      b.classList.toggle("is-active", b.getAttribute("data-era") === eraA);
-    });
-    if (autoExpand && eraA !== "all") {
-      ensureRangeCovers([eraA, eraB]);
-    }
-    updateSidebarContent();
-    drawAll();
-  }
-
-  function selectEraB(key, autoExpand = true) {
-    eraB = key;
-    const sel = document.getElementById("compare-b");
-    sel.value = eraB;
-    sel.classList.toggle("has-b", eraB !== "none");
-    if (autoExpand && eraB !== "none") {
-      ensureRangeCovers([eraA, eraB]);
-    }
-    updateSidebarContent();
-    drawAll();
-  }
-
   function initControls() {
-    // Time range controls
     document.querySelectorAll("[data-range]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setRangeMode(btn.getAttribute("data-range"), true);
-      });
+      btn.addEventListener("click", () => setRangeMode(btn.getAttribute("data-range"), true));
     });
 
-    // Equity switcher
     document.querySelectorAll("[data-eq]").forEach((btn) => {
       btn.addEventListener("click", () => {
         eqMode = btn.getAttribute("data-eq");
-        document.querySelectorAll("[data-eq]").forEach((b) => {
-          b.classList.toggle("is-active", b === btn);
-        });
-        updatePanel1Title();
-        renderComparisonTable();
+        document.querySelectorAll("[data-eq]").forEach((b) =>
+          b.classList.toggle("is-active", b === btn)
+        );
+        updateSidebarContent();
         drawAll();
       });
     });
 
-    // Log scale toggle
     const logBtn = document.getElementById("btn-log");
     logBtn.addEventListener("click", () => {
       logScale = !logScale;
       logBtn.classList.toggle("is-active", logScale);
       logBtn.setAttribute("aria-pressed", String(logScale));
-      updatePanel1Title();
+      syncMiniButtons();
       drawAll();
     });
 
-    // 40-week SMA toggle
     const smaBtn = document.getElementById("btn-sma");
     smaBtn.addEventListener("click", () => {
       showSma = !showSma;
       smaBtn.classList.toggle("is-active", showSma);
       smaBtn.setAttribute("aria-pressed", String(showSma));
-      document.getElementById("p1-legend-sma").style.display = showSma ? "inline-flex" : "none";
+      syncMiniButtons();
       drawAll();
     });
 
-    // Era A buttons
-    document.querySelectorAll(".era-btn").forEach((btn) => {
+    // In-panel chart mode switchers
+    document.querySelectorAll("[data-p1]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        selectEraA(btn.getAttribute("data-era"), true);
+        p1Mode = btn.getAttribute("data-p1");
+        syncMiniButtons();
+        drawAll();
+      });
+    });
+    document.querySelectorAll("[data-p2]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        p2Mode = btn.getAttribute("data-p2");
+        syncMiniButtons();
+        drawAll();
+      });
+    });
+    document.querySelectorAll("[data-p3]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        p3Mode = btn.getAttribute("data-p3");
+        syncMiniButtons();
+        drawAll();
       });
     });
 
-    // Era B select
-    document.getElementById("compare-b").addEventListener("change", (e) => {
-      selectEraB(e.target.value, true);
+    // Sidebar Tabs
+    document.querySelectorAll(".side-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setSidebarTab(btn.getAttribute("data-tab")));
     });
 
-    // 1-click classic comparison presets
+    // Guided 6 Lessons
+    document.querySelectorAll(".lesson-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLesson(Number(btn.getAttribute("data-lesson"))));
+    });
+    document.getElementById("btn-prev-lesson").addEventListener("click", () => applyLesson(currentLesson - 1));
+    document.getElementById("btn-next-lesson").addEventListener("click", () => applyLesson(currentLesson + 1));
+
+    // Free Compare Era controls
+    document.querySelectorAll(".era-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectEraA(btn.getAttribute("data-era"), true));
+    });
+    document.getElementById("compare-b").addEventListener("change", (e) => selectEraB(e.target.value, true));
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const a = btn.getAttribute("data-a");
@@ -991,23 +1516,21 @@
       });
     });
 
-    // Reset pinned cursor
     document.getElementById("btn-reset-cursor").addEventListener("click", () => {
       pinnedIdx = null;
       hoverIdx = null;
       drawAll();
     });
 
-    // Copy current comparison data prompt for AI
     const copyBtn = document.getElementById("btn-copy-ai");
     copyBtn.addEventListener("click", async () => {
       if (!DATA.length) return;
       const text = buildAiPrompt();
       try {
         await navigator.clipboard.writeText(text);
-        copyBtn.textContent = "已複製！直接貼返入聊天問 AI";
+        copyBtn.textContent = "已複製！可直接貼返入聊天問 AI";
         setTimeout(() => {
-          copyBtn.textContent = "複製目前對比數據問 AI";
+          copyBtn.textContent = "複製目前圖表與課程數據問 AI";
         }, 2400);
       } catch (_) {
         window.prompt("複製以下內容貼返入聊天問 AI：", text);
@@ -1027,15 +1550,18 @@
     initTheme();
     initFullscreen();
     initControls();
-    updatePanel1Title();
 
     try {
       const res = await fetch("./data/macro.json", { cache: "no-cache" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       payload = await res.json();
       DATA = payload.weekly || [];
-      smaSpy = computeSma(DATA.map((r) => r[1]), 40);
-      smaQqq = computeSma(DATA.map((r) => r[2]), 40);
+      const spyArr = DATA.map((r) => r[1]);
+      const qqqArr = DATA.map((r) => r[2]);
+      smaSpy = computeSma(spyArr, 40);
+      smaQqq = computeSma(qqqArr, 40);
+      ddSpy = computeDrawdown(spyArr);
+      ddQqq = computeDrawdown(qqqArr);
 
       const firstYr = DATA.length ? DATA[0][0].slice(0, 7) : "";
       document.getElementById("topbar-meta").textContent =
@@ -1043,11 +1569,12 @@
       document.getElementById("sidebar-foot").textContent =
         `公開市場數據（Yahoo Finance）｜更新至 ${payload.as_of}`;
 
-      updateSidebarContent();
-      drawAll();
+      // Open cleanly into Lesson 1 (Guided Classroom) so user starts learning immediately
+      setSidebarTab("lessons");
+      applyLesson(0);
     } catch (err) {
       document.getElementById("topbar-meta").textContent = "數據載入失敗，請重新整理";
-      document.getElementById("insight-desc").textContent = String(err);
+      document.getElementById("lesson-body").textContent = String(err);
     }
   }
 
