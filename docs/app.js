@@ -438,7 +438,7 @@
     const hlB = eraB !== "none" ? idxRangeForEra(eraB) : null;
     const activeCursor = hoverIdx != null ? hoverIdx : pinnedIdx;
 
-    function drawBand(ctx, xFor, plotH, rng, fill, stroke, tag, showTag) {
+    function drawBand(ctx, w, xFor, plotH, rng, fill, stroke, tag, showTag) {
       if (!rng) return;
       const hs = Math.max(vStart, rng[0]);
       const he = Math.min(vEnd, rng[1]);
@@ -454,9 +454,15 @@
       ctx.fillRect(x1, padT, bw, 2.5);
       if (showTag) {
         ctx.font = '700 11px "Noto Sans TC", sans-serif';
-        ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        ctx.fillText(tag, x1 + 4, padT + 5);
+        const textW = ctx.measureText(tag).width;
+        if (x1 + 4 + textW > w - padR - 2) {
+          ctx.textAlign = "right";
+          ctx.fillText(tag, Math.min(w - padR - 4, Math.max(x2 - 2, padL + textW + 6)), padT + 5);
+        } else {
+          ctx.textAlign = "left";
+          ctx.fillText(tag, x1 + 4, padT + 5);
+        }
       }
       ctx.restore();
     }
@@ -466,9 +472,9 @@
       const plotH = h - padT - padB;
       const xFor = (globalIdx) => padL + ((globalIdx - vStart) / count) * plotW;
 
-      drawBand(ctx, xFor, plotH, hlA, bandA, bandABorder, `A:${ERAS[eraA]?.short || ""}`, showBandTags);
+      drawBand(ctx, w, xFor, plotH, hlA, bandA, bandABorder, `A:${ERAS[eraA]?.short || ""}`, showBandTags);
       if (eraB !== eraA) {
-        drawBand(ctx, xFor, plotH, hlB, bandB, bandBBorder, `B:${ERAS[eraB]?.short || ""}`, showBandTags);
+        drawBand(ctx, w, xFor, plotH, hlB, bandB, bandBBorder, `B:${ERAS[eraB]?.short || ""}`, showBandTags);
       }
 
       // Y-axis gridlines & labels
