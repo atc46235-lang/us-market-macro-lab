@@ -26,6 +26,7 @@ TICKERS = [
     "GLD",
     "RSP",
     "CL=F",
+    "IEI",
 ]
 START_DATE = "2007-04-11"  # Earliest aligned date when HYG launched
 OUT_PATH = Path(__file__).resolve().parent.parent / "docs" / "data" / "macro.json"
@@ -74,6 +75,8 @@ def build_payload() -> dict:
     vix_val = float(last_row["^VIX"])
     vix3m_val = float(last_row["^VIX3M"])
     vix_ratio = round(vix_val / vix3m_val, 3) if vix3m_val else 0.0
+    iei_val = float(last_row["IEI"])
+    hyg_iei = round(float(last_row["HYG"]) / iei_val, 4) if iei_val else 0.0
 
     latest = {
         "date": as_of,
@@ -96,6 +99,8 @@ def build_payload() -> dict:
         "gld": round(float(last_row["GLD"]), 2),
         "rsp": round(float(last_row["RSP"]), 2),
         "oil": round(float(last_row["CL=F"]), 2),
+        "iei": round(iei_val, 2),
+        "hyg_iei": hyg_iei,
     }
 
     weekly_df = daily.resample("W-FRI").last().dropna()
@@ -117,6 +122,7 @@ def build_payload() -> dict:
                 round(float(row["GLD"]), 2),
                 round(float(row["RSP"]), 2),
                 round(float(row["CL=F"]), 2),
+                round(float(row["IEI"]), 2),
             ]
         )
 
@@ -126,7 +132,7 @@ def build_payload() -> dict:
     return {
         "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "as_of": as_of,
-        "source": "Yahoo Finance (SPY, QQQ, HYG, ^IRX, ^TNX, ^VIX, ^VIX3M, DXY, GLD, RSP, CL=F)",
+        "source": "Yahoo Finance (SPY, QQQ, HYG, IEI, ^IRX, ^TNX, ^VIX, ^VIX3M, DXY, GLD, RSP, CL=F)",
         "columns": [
             "date",
             "spy",
@@ -140,6 +146,7 @@ def build_payload() -> dict:
             "gld",
             "rsp",
             "oil",
+            "iei",
         ],
         "latest": latest,
         "weekly": weekly_rows,

@@ -131,8 +131,8 @@
       a: "2022",
       b: "2025",
       body: "點分一次大跌係「跌足一年嘅真熊市」，定「幾星期就 V 彈嘅洗倉」？核心唔係睇新聞有幾恐怖，而係睇圖③綠線 HYG 企業債——債市大戶借錢畀企業，如果企業真係會執笠，債市一定第一時間大跌。",
-      watch: "👀 望左邊圖③：對比橙框（2022）HYG 連續跌足 -17%；再睇綠框（2025）股市急插 16%，但 HYG 只微跌 4% 就企死唔跌！",
-      action: "🎯 長線啟示：見到股市急插但 HYG 企得穩，多數係情緒洗倉唔好亂沽；如果 HYG 同步連月破底，先要進入防守模式慢慢等。"
+      watch: "👀 望左邊圖③：綠線係 HYG 實際價，藍虛線係撇除加息影響嘅「HYG/美債淨化線」。如果淨化線企得穩（例如 2025 同 2026），就證明 HYG 下跌大部分係加息數學，唔係企業集體爆雷！亦可以撳「純信用 HYG/美債」獨立放大睇。",
+      action: "🎯 長線啟示：見到股市急插但 HYG 同淨化信用線企得穩，多數係情緒洗倉；如果兩條線同步破底，先要進入防守模式慢慢等。"
     },
     {
       title: "第 3 課｜聯儲局息口四季：點解短債係最佳「等車位」",
@@ -304,6 +304,8 @@
 
     let hygHi = -Infinity;
     let hygMaxDd = 0;
+    let creditHi = -Infinity;
+    let creditMaxDd = 0;
     let vixMax = 0;
     let vrMax = 0;
     let oilMax = 0;
@@ -325,6 +327,12 @@
       if (r[3] > hygHi) hygHi = r[3];
       const hdd = ((r[3] - hygHi) / hygHi) * 100;
       if (hdd < hygMaxDd) hygMaxDd = hdd;
+
+      const iei = r[12] || 1;
+      const cr = r[3] / iei;
+      if (cr > creditHi) creditHi = cr;
+      const cdd = ((cr - creditHi) / creditHi) * 100;
+      if (cdd < creditMaxDd) creditMaxDd = cdd;
 
       if (r[6] > vixMax) vixMax = r[6];
       if (r[7] > vrMax) vrMax = r[7];
@@ -350,6 +358,7 @@
       short: ERAS[key].short,
       eqMaxDd,
       hygMaxDd,
+      creditMaxDd,
       irxStart: sub[0][4],
       irxEnd: sub[sub.length - 1][4],
       tnxStart: sub[0][5],
@@ -454,9 +463,15 @@
     }
 
     if (p3Mode === "bond") {
-      document.getElementById("p3-title").textContent = "③ 大戶照妖鏡（債市＋恐慌）";
+      document.getElementById("p3-title").textContent = "③ 大戶照妖鏡（債市＋淨化信用＋恐慌）";
       document.getElementById("p3-legend").innerHTML =
-        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-hyg)"></span>HYG 企業債</span>` +
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-hyg)"></span>HYG 實際價</span>` +
+        `<span class="legend-item"><span class="swatch-line swatch-dashed" style="color:var(--c-eq)"></span>HYG/美債 淨化線</span>` +
+        `<span class="legend-item"><span class="swatch-bar"></span>VIX 倒掛 (&gt;1.0)</span>`;
+    } else if (p3Mode === "credit") {
+      document.getElementById("p3-title").textContent = "③ 純信用利差線 (HYG ÷ 3–7年美債 IEI)";
+      document.getElementById("p3-legend").innerHTML =
+        `<span class="legend-item"><span class="swatch-line" style="color:var(--c-eq)"></span>HYG/IEI（撇除加息・越低越驚違約）</span>` +
         `<span class="legend-item"><span class="swatch-bar"></span>VIX 倒掛 (&gt;1.0)</span>`;
     } else if (p3Mode === "rotation") {
       document.getElementById("p3-title").textContent = "③ 資金輪動（相對強弱 = 100 起點）";
@@ -504,6 +519,11 @@
         "HYG 企業債跌幅",
         aStats ? `${aStats.hygMaxDd.toFixed(1)}%` : "—",
         bStats ? `${bStats.hygMaxDd.toFixed(1)}%` : "—"
+      ],
+      [
+        "純信用 (HYG/美債)",
+        aStats ? `${aStats.creditMaxDd.toFixed(1)}%` : "—",
+        bStats ? `${bStats.creditMaxDd.toFixed(1)}%` : "—"
       ],
       [
         "3M 短債息變化",
@@ -606,7 +626,8 @@
   function updateReadout(idx) {
     if (!DATA.length) return;
     const i = idx != null ? idx : DATA.length - 1;
-    const [d, spy, qqq, hyg, irx, tnx, vix, vr, dxy, gld, rsp, oil] = DATA[i];
+    const [d, spy, qqq, hyg, irx, tnx, vix, vr, dxy, gld, rsp, oil, iei] = DATA[i];
+    const creditRatio = iei ? hyg / iei : 0;
     const isLatest = i === DATA.length - 1;
     const ddArr = eqMode === "spy" ? ddSpy : ddQqq;
 
@@ -646,10 +667,14 @@
       v2.style.color = cssVar("--ink", "#16171a");
     }
 
-    // Metric 3: HYG, Rotation, or Gold
+    // Metric 3: HYG, Credit Spread, Rotation, or Gold
     const k3 = document.getElementById("ro-k3");
     const v3 = document.getElementById("ro-v3");
-    if (p3Mode === "rotation") {
+    if (p3Mode === "credit") {
+      k3.textContent = "HYG/美債";
+      v3.textContent = `${creditRatio.toFixed(3)} (HYG $${hyg.toFixed(1)})`;
+      v3.style.color = cssVar("--c-eq", "#1d4ed8");
+    } else if (p3Mode === "rotation") {
       k3.textContent = "QQQ/SPY";
       v3.textContent = `${(qqq / spy).toFixed(2)} · 寬 ${(rsp / spy).toFixed(2)}`;
       v3.style.color = cssVar("--c-eq", "#1d4ed8");
@@ -658,8 +683,8 @@
       v3.textContent = `$${gld.toFixed(1)}`;
       v3.style.color = cssVar("--c-3m", "#d97706");
     } else {
-      k3.textContent = "HYG債";
-      v3.textContent = `$${hyg.toFixed(2)}`;
+      k3.textContent = "HYG/淨信用";
+      v3.textContent = `$${hyg.toFixed(1)} · ${creditRatio.toFixed(3)}`;
       v3.style.color = cssVar("--c-hyg", "#15803d");
     }
 
@@ -1131,18 +1156,27 @@
       }
     }
 
-    // ==================== PANEL 3: Bond+VIX OR Rotation OR Gold ====================
+    // ==================== PANEL 3: Bond+Credit+VIX OR Credit OR Rotation OR Gold ====================
     {
       const { ctx, w, h } = prepCanvas(c3, w3);
       const plotH = h - padT - padB;
 
       if (p3Mode === "bond") {
+        // Compute scaled HYG/IEI purified line aligned to HYG[vStart] at left edge of current view
+        const baseRatio = DATA[vStart][12] ? DATA[vStart][3] / DATA[vStart][12] : 1;
+        const baseHyg = DATA[vStart][3];
+        const pureScaled = [];
         let minV = Infinity;
         let maxV = -Infinity;
         for (let i = vStart; i <= vEnd; i++) {
           const v = DATA[i][3];
+          const cr = DATA[i][12] ? DATA[i][3] / DATA[i][12] : baseRatio;
+          const ps = (cr / baseRatio) * baseHyg;
+          pureScaled.push(ps);
           if (v < minV) minV = v;
           if (v > maxV) maxV = v;
+          if (ps < minV) minV = ps;
+          if (ps > maxV) maxV = ps;
         }
         minV = Math.floor(minV - 2);
         maxV = Math.ceil(maxV + 2);
@@ -1166,6 +1200,22 @@
           }
         }
 
+        // Purified HYG/IEI dashed blue line (strips out Treasury interest-rate math!)
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(pureScaled[i - vStart]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = cEq;
+        ctx.lineWidth = 1.9;
+        ctx.stroke();
+        ctx.restore();
+
+        // Actual HYG emerald line
         ctx.beginPath();
         for (let i = vStart; i <= vEnd; i++) {
           const x = xFor(i);
@@ -1178,6 +1228,71 @@
         ctx.stroke();
 
         drawCursor(ctx, w, h, xFor, activeCursor != null ? yFor(DATA[activeCursor][3]) : null, cHyg);
+      } else if (p3Mode === "credit") {
+        // Dedicated Pure Credit Spread Proxy: HYG / IEI (3-7Y US Treasury)
+        const ratios = [];
+        let minV = Infinity;
+        let maxV = -Infinity;
+        for (let i = vStart; i <= vEnd; i++) {
+          const r = DATA[i][12] ? DATA[i][3] / DATA[i][12] : 0.65;
+          ratios.push(r);
+          if (r < minV) minV = r;
+          if (r > maxV) maxV = r;
+        }
+        const span = Math.max(0.06, maxV - minV);
+        minV = Math.max(0.3, minV - span * 0.1);
+        maxV = maxV + span * 0.1;
+        const yFor = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+        const ticks = [0, 0.5, 1].map((t) => {
+          const v = minV + (maxV - minV) * t;
+          return [v, yFor(v)];
+        });
+        const { xFor, plotW } = drawCommonBg(ctx, w, h, ticks, (v) => v.toFixed(2), false);
+
+        const barW = Math.max(2, Math.min(10, (plotW / Math.max(1, count)) * 0.85));
+        for (let i = vStart; i <= vEnd; i++) {
+          const vr = DATA[i][7];
+          if (vr >= 1.0) {
+            const intensity = Math.min(1, (vr - 0.98) / 0.36);
+            const bh = Math.max(10, intensity * plotH * 0.84);
+            ctx.fillStyle = cPanic;
+            ctx.globalAlpha = 0.52;
+            ctx.fillRect(xFor(i) - barW / 2, padT + plotH - bh, barW, bh);
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // Subtle area fill under credit ratio
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(ratios[i - vStart]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineTo(xFor(vEnd), padT + plotH);
+        ctx.lineTo(xFor(vStart), padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = cEqFill;
+        ctx.fill();
+
+        // Main HYG / IEI curve
+        ctx.beginPath();
+        for (let i = vStart; i <= vEnd; i++) {
+          const x = xFor(i);
+          const y = yFor(ratios[i - vStart]);
+          if (i === vStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = cEq;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        const dotY =
+          activeCursor != null && activeCursor >= vStart && activeCursor <= vEnd
+            ? yFor(ratios[activeCursor - vStart])
+            : null;
+        drawCursor(ctx, w, h, xFor, dotY, cEq);
       } else if (p3Mode === "rotation") {
         // Normalized QQQ/SPY & RSP/SPY indexed to 100 at vStart
         const baseQ = DATA[vStart][2] / DATA[vStart][1];
