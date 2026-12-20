@@ -605,7 +605,15 @@
     document.getElementById("btn-next-lesson").disabled = currentLesson === LESSONS.length - 1;
     const lessonVidBtn = document.getElementById("btn-lesson-video");
     if (lessonVidBtn) {
-      const epMap = { 0: ["ep01", "▶ 睇第 1 集詳解片（20年股災史與返家鄉）"], 1: ["ep02", "▶ 睇第 2 集詳解片（HYG 債市＋淨化信用線）"] };
+      const epMap = {
+        0: ["ep01", "▶ 睇第 1 集詳解片（20年股災史與返家鄉）"],
+        1: ["ep02", "▶ 睇第 2 集詳解片（HYG 債市＋淨化信用線）"],
+        2: ["ep03", "▶ 睇第 3 集詳解片（息口地心吸力＋短債等車位）"],
+        3: ["ep04", "▶ 睇第 4 集詳解片（債息倒掛轉正衰退陷阱）"],
+        4: ["ep05", "▶ 睇第 5 集詳解片（VIX 恐慌紅柱三步捉底）"],
+        5: ["ep06", "▶ 睇第 6 集詳解片（標普 CSPX vs 納指 CNDX 輪動）"],
+        6: ["ep07", "▶ 睇第 7 集詳解片（美債・油價・黃金終極壓力測試）"]
+      };
       if (epMap[currentLesson]) {
         lessonVidBtn.hidden = false;
         lessonVidBtn.dataset.ep = epMap[currentLesson][0];
@@ -1738,6 +1746,31 @@
         title: "第 2 集｜HYG 債市照妖鏡 ＋ 淨化信用線（慢速詳解版）",
         src: "media/ep02_hyg_credit_truth.mp4",
         file: "ep02_hyg_credit_truth.mp4"
+      },
+      ep03: {
+        title: "第 3 集｜息口地心吸力 ＋ 美國短債最佳等車位（慢速詳解版）",
+        src: "media/ep03_rates_short_bond.mp4",
+        file: "ep03_rates_short_bond.mp4"
+      },
+      ep04: {
+        title: "第 4 集｜債息倒掛點解轉正先爆雷？（慢速詳解版）",
+        src: "media/ep04_yield_curve_trap.mp4",
+        file: "ep04_yield_curve_trap.mp4"
+      },
+      ep05: {
+        title: "第 5 集｜VIX 恐慌倒掛紅柱・三步捉洗倉底（慢速詳解版）",
+        src: "media/ep05_vix_panic_bottom.mp4",
+        file: "ep05_vix_panic_bottom.mp4"
+      },
+      ep06: {
+        title: "第 6 集｜標普 CSPX vs 納指 CNDX 資金輪動脾氣（慢速詳解版）",
+        src: "media/ep06_tech_rotation.mp4",
+        file: "ep06_tech_rotation.mp4"
+      },
+      ep07: {
+        title: "第 7 集｜美債・油價・黃金終極壓力測試（慢速詳解版）",
+        src: "media/ep07_stress_test_risks.mp4",
+        file: "ep07_stress_test_risks.mp4"
       },
       overview: {
         title: "全課 4 分鐘精華總覽（導播同步版）",

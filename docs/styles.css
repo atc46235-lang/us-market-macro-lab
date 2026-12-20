@@ -1031,13 +1031,12 @@ body {
 
 .video-playlist {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
+  gap: 6px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-subtle);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .video-playlist::-webkit-scrollbar {
