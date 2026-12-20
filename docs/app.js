@@ -603,6 +603,17 @@
     document.getElementById("lesson-action").textContent = L.action;
     document.getElementById("btn-prev-lesson").disabled = currentLesson === 0;
     document.getElementById("btn-next-lesson").disabled = currentLesson === LESSONS.length - 1;
+    const lessonVidBtn = document.getElementById("btn-lesson-video");
+    if (lessonVidBtn) {
+      const epMap = { 0: ["ep01", "▶ 睇第 1 集詳解片（20年股災史與返家鄉）"], 1: ["ep02", "▶ 睇第 2 集詳解片（HYG 債市＋淨化信用線）"] };
+      if (epMap[currentLesson]) {
+        lessonVidBtn.hidden = false;
+        lessonVidBtn.dataset.ep = epMap[currentLesson][0];
+        lessonVidBtn.textContent = epMap[currentLesson][1];
+      } else {
+        lessonVidBtn.hidden = true;
+      }
+    }
     document.querySelectorAll(".lesson-btn").forEach((b) =>
       b.classList.toggle("is-active", Number(b.getAttribute("data-lesson")) === currentLesson)
     );
@@ -1709,21 +1720,68 @@
 
   function initVideoModal() {
     const openBtn = document.getElementById("btn-video");
+    const lessonVidBtn = document.getElementById("btn-lesson-video");
     const closeBtn = document.getElementById("btn-close-video");
     const modal = document.getElementById("video-modal");
     const video = document.getElementById("lesson-video");
+    const titleEl = document.getElementById("video-modal-title");
+    const dlEl = document.getElementById("video-download");
     if (!openBtn || !modal || !video) return;
 
-    function openModal() {
+    const VIDEO_EPS = {
+      ep01: {
+        title: "第 1 集｜20 年股災史與「返家鄉」真相（慢速詳解版）",
+        src: "media/ep01_drawdown_history.mp4",
+        file: "ep01_drawdown_history.mp4"
+      },
+      ep02: {
+        title: "第 2 集｜HYG 債市照妖鏡 ＋ 淨化信用線（慢速詳解版）",
+        src: "media/ep02_hyg_credit_truth.mp4",
+        file: "ep02_hyg_credit_truth.mp4"
+      },
+      overview: {
+        title: "全課 4 分鐘精華總覽（導播同步版）",
+        src: "media/us_market_logic_guide.mp4?v=2",
+        file: "us_market_logic_guide.mp4"
+      }
+    };
+
+    let activeEp = "ep01";
+
+    function selectEpisode(epId, autoPlay) {
+      const ep = VIDEO_EPS[epId] || VIDEO_EPS.ep01;
+      activeEp = epId in VIDEO_EPS ? epId : "ep01";
+      document.querySelectorAll(".ep-tab").forEach((b) =>
+        b.classList.toggle("is-active", b.getAttribute("data-ep") === activeEp)
+      );
+      if (titleEl) titleEl.textContent = ep.title;
+      if (dlEl) {
+        dlEl.href = ep.src;
+        dlEl.setAttribute("download", ep.file);
+      }
+      if (!video.getAttribute("src") || video.getAttribute("src") !== ep.src) {
+        video.setAttribute("src", ep.src);
+        video.load();
+      }
+      if (autoPlay) video.play().catch(() => {});
+    }
+
+    function openModal(epId) {
       modal.hidden = false;
-      video.play().catch(() => {});
+      selectEpisode(epId || activeEp, true);
     }
     function closeModal() {
       video.pause();
       modal.hidden = true;
     }
 
-    openBtn.addEventListener("click", openModal);
+    openBtn.addEventListener("click", () => openModal(activeEp));
+    if (lessonVidBtn) {
+      lessonVidBtn.addEventListener("click", () => openModal(lessonVidBtn.dataset.ep || "ep01"));
+    }
+    document.querySelectorAll(".ep-tab").forEach((btn) => {
+      btn.addEventListener("click", () => selectEpisode(btn.getAttribute("data-ep"), true));
+    });
     closeBtn.addEventListener("click", closeModal);
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeModal();

@@ -41,7 +41,7 @@
 
         <button id="btn-log" class="tool-btn is-active" type="button" aria-pressed="true" title="對數坐標令 20 年內唔同時期嘅百分比跌幅比例一致">對數 Log</button>
         <button id="btn-sma" class="tool-btn is-active" type="button" aria-pressed="true">40週牛熊線</button>
-        <button id="btn-video" class="tool-btn video-btn" type="button">教學片 (4分鐘)</button>
+        <button id="btn-video" class="tool-btn video-btn" type="button">教學片庫</button>
         <button id="btn-fullscreen" class="tool-btn" type="button" hidden>全螢幕</button>
         <button id="btn-theme" class="tool-btn" type="button">深色</button>
       </div>
@@ -149,6 +149,7 @@
             <p id="lesson-body" class="insight-body">—</p>
             <p id="lesson-watch" class="lesson-watch">—</p>
             <p id="lesson-action" class="insight-takeaway">—</p>
+            <button id="btn-lesson-video" class="lesson-video-btn" type="button" hidden>▶ 睇本課詳細教學片</button>
             <div class="lesson-nav">
               <button id="btn-prev-lesson" class="nav-step-btn" type="button">← 上一課</button>
               <button id="btn-next-lesson" class="nav-step-btn" type="button">下一課 →</button>
@@ -236,18 +237,23 @@
     </main>
   </div>
 
-  <!-- 16:9 Cantonese Teaching Video Modal -->
+  <!-- 16:9 Cantonese Teaching Video Library Modal -->
   <div id="video-modal" class="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" hidden>
     <div class="video-dialog">
       <div class="video-head">
-        <h2 id="video-modal-title">美股 20 年底層邏輯教學片（廣東話配音＋繁體字幕 · 約 4 分鐘）</h2>
+        <h2 id="video-modal-title">第 1 集｜20 年股災史與「返家鄉」真相（詳解版）</h2>
         <div class="video-head-actions">
-          <a class="video-link" href="media/us_market_logic_guide.mp4?v=2" download="us_market_logic_guide.mp4">下載 MP4</a>
+          <a id="video-download" class="video-link" href="media/ep01_drawdown_history.mp4" download="ep01_drawdown_history.mp4">下載 MP4</a>
           <button id="btn-close-video" class="tool-btn" type="button">關閉</button>
         </div>
       </div>
+      <div class="video-playlist" id="video-playlist" role="tablist" aria-label="教學片選集">
+        <button data-ep="ep01" class="ep-tab is-active" type="button">第 1 集｜20年股災史詳解</button>
+        <button data-ep="ep02" class="ep-tab" type="button">第 2 集｜HYG債市＋淨化信用線</button>
+        <button data-ep="overview" class="ep-tab" type="button">全課 4 分鐘精華總覽</button>
+      </div>
       <div class="video-stage">
-        <video id="lesson-video" controls playsinline preload="metadata" src="media/us_market_logic_guide.mp4?v=2"></video>
+        <video id="lesson-video" controls playsinline preload="metadata" src="media/ep01_drawdown_history.mp4"></video>
       </div>
     </div>
   </div>
